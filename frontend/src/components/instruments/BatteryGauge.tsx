@@ -33,7 +33,7 @@ export const BatteryGauge: React.FC<BatteryGaugeProps> = ({ maxMah = 1000, getCu
 
       if (barRef.current) {
         barRef.current.style.width = `${pct}%`;
-        barRef.current.style.backgroundColor = pct > 80 ? 'var(--color-danger)' : pct > 50 ? 'var(--brand-yellow)' : 'var(--color-success)';
+        barRef.current.style.backgroundColor = pct > 80 ? 'var(--color-danger)' : pct > 50 ? 'var(--color-warning)' : 'var(--color-success)';
       }
 
       animId = requestAnimationFrame(loop);
@@ -44,12 +44,16 @@ export const BatteryGauge: React.FC<BatteryGaugeProps> = ({ maxMah = 1000, getCu
   }, [maxMah, getCurrent]);
 
   return (
-    <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px' }}>
+    <div
+      className="glass-panel"
+      title="Estimated cumulative capacity consumed"
+      style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px' }}
+    >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', color: 'var(--brand-ice)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
-          Battery Used
+        <span style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
+          Battery
         </span>
-        <span ref={textRef} style={{ fontSize: '11px', fontWeight: 700, color: '#FFFFFF', fontVariantNumeric: 'tabular-nums' }}>
+        <span ref={textRef} style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
           0.0 / {maxMah} mAh (0%)
         </span>
       </div>

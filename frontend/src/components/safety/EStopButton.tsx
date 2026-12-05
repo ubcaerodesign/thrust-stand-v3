@@ -10,18 +10,19 @@ export const EStopButton: React.FC<EStopButtonProps> = ({ onTrigger, isEstopActi
   return (
     <button
       onClick={onTrigger}
+      title={isEstopActive ? 'Emergency Stop engaged — reconnect hardware to clear' : 'Emergency Stop (Spacebar or Esc)'}
       style={{
         backgroundColor: isEstopActive ? '#7f1d1d' : 'var(--color-danger)',
         color: '#FFFFFF',
-        border: isEstopActive ? '2px solid var(--brand-yellow)' : '1px solid rgba(255, 255, 255, 0.4)',
-        padding: '8px 18px',
+        border: isEstopActive ? '2px solid #FFFFFF' : '1px solid rgba(255, 255, 255, 0.35)',
+        padding: '8px 16px',
         borderRadius: '0px',
         fontFamily: 'var(--font-heading)',
         fontSize: '13px',
         fontWeight: 700,
         letterSpacing: '1px',
         cursor: 'pointer',
-        boxShadow: isEstopActive ? '0 0 16px rgba(236, 235, 42, 0.6)' : '0 0 10px var(--color-danger-glow)',
+        boxShadow: isEstopActive ? '0 0 16px rgba(239, 68, 68, 0.7)' : '0 0 10px var(--color-danger-glow)',
         transition: 'all 0.15s ease',
         display: 'flex',
         alignItems: 'center',
@@ -32,7 +33,7 @@ export const EStopButton: React.FC<EStopButtonProps> = ({ onTrigger, isEstopActi
       onMouseUp={(e) => (e.currentTarget.style.transform = 'scale(1)')}
     >
       <EstopIcon size={15} color="#FFFFFF" />
-      {isEstopActive ? 'E-STOP ACTIVE (RESET)' : 'EMERGENCY STOP (SPACE)'}
+      {isEstopActive ? 'E-STOP ACTIVE' : 'E-STOP'}
     </button>
   );
 };

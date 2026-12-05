@@ -16,14 +16,13 @@ interface ChannelConfig {
   mask: number;
   name: string;
   role: string;
-  unit: string;
 }
 
 const CHANNELS: ChannelConfig[] = [
-  { id: 1, mask: 0x01, name: 'Channel 1', role: 'Axial Thrust (Load Cell 1)', unit: 'g' },
-  { id: 2, mask: 0x02, name: 'Channel 2', role: 'Reaction Torque (Load Cell 2)', unit: 'g' },
-  { id: 3, mask: 0x04, name: 'Channel 3', role: 'Multi-Axis / Wind Tunnel Lift', unit: 'g' },
-  { id: 4, mask: 0x08, name: 'Channel 4', role: 'Multi-Axis / Pitching Moment', unit: 'g' },
+  { id: 1, mask: 0x01, name: 'CH1', role: 'Thrust (LC1)' },
+  { id: 2, mask: 0x02, name: 'CH2', role: 'Torque (LC2)' },
+  { id: 3, mask: 0x04, name: 'CH3', role: 'Aux / Lift (LC3)' },
+  { id: 4, mask: 0x08, name: 'CH4', role: 'Aux / Moment (LC4)' },
 ];
 
 export const CalibrationModal: React.FC<CalibrationModalProps> = ({
@@ -64,7 +63,7 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
     setIsTaring(true);
     try {
       await api.tare({ mask });
-      setFeedbackMsg({ text: `Successfully zeroed ${label}`, success: true });
+      setFeedbackMsg({ text: `Zeroed ${label}`, success: true });
       setTimeout(() => setFeedbackMsg(null), 3000);
     } catch (err) {
       setFeedbackMsg({ text: `Tare failed: ${(err as Error).message}`, success: false });
@@ -84,12 +83,8 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} title="Strain Gauge Channel Calibration & Tare" onClose={onClose}>
+    <Modal isOpen={isOpen} title="Channel Calibration" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-          Zero resting fixture weight and baseline offsets. You can tare individual channels or execute a master tare.
-        </p>
-
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {CHANNELS.map((ch) => (
             <div
@@ -104,9 +99,9 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 border: 'var(--border-subtle)',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>{ch.name}</span>
-                <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{ch.role}</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{ch.role}</span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -116,7 +111,7 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
                     fontFamily: 'var(--font-heading)',
                     fontSize: '16px',
                     fontWeight: 700,
-                    color: 'var(--brand-yellow)',
+                    color: 'var(--text-accent)',
                     minWidth: '65px',
                     textAlign: 'right',
                     fontVariantNumeric: 'tabular-nums',
@@ -128,6 +123,7 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 <button
                   onClick={() => executeTare(ch.mask, ch.name)}
                   disabled={!isHardwareStreaming || isTaring}
+                  title={`Zero ${ch.role}`}
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
@@ -170,8 +166,9 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', paddingTop: '8px', borderTop: 'var(--border-subtle)' }}>
           <button
-            onClick={() => executeTare(0x03, 'Motor Channels (Ch1 + Ch2)')}
+            onClick={() => executeTare(0x03, 'CH1 + CH2')}
             disabled={!isHardwareStreaming || isTaring}
+            title="Zero Thrust and Torque channels (0x03)"
             style={{
               backgroundColor: 'transparent',
               color: 'var(--text-primary)',
@@ -184,17 +181,18 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
               opacity: isHardwareStreaming ? 1 : 0.4,
             }}
           >
-            Zero Motor Pair (1+2)
+            Zero 1+2
           </button>
 
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
-              onClick={() => executeTare(0x0f, 'All 4 Channels')}
+              onClick={() => executeTare(0x0f, 'All Channels')}
               disabled={!isHardwareStreaming || isTaring}
+              title="Zero all 4 load cell channels (0x0F)"
               style={{
                 backgroundColor: 'var(--brand-blue)',
                 color: '#FFFFFF',
-                border: '1px solid var(--brand-blue)',
+                border: '1px solid var(--input-border)',
                 borderRadius: '0px',
                 padding: '5px 14px',
                 fontSize: '11px',
@@ -203,7 +201,7 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 opacity: isHardwareStreaming ? 1 : 0.4,
               }}
             >
-              Zero All (0x0F)
+              Zero All
             </button>
 
             <button
@@ -219,7 +217,7 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              Done
+              Close
             </button>
           </div>
         </div>

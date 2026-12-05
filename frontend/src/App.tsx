@@ -78,8 +78,8 @@ export default function App() {
       <header
         style={{
           height: 'var(--header-height)',
-          backgroundColor: '#11273B',
-          borderBottom: '1px solid rgba(201, 214, 234, 0.2)',
+          backgroundColor: 'var(--header-bg)',
+          borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -91,15 +91,10 @@ export default function App() {
           <img
             src={new URL('./assets/logo_white_horizontal.svg', import.meta.url).href}
             alt="UBC AeroDesign"
-            style={{ height: '32px', maxWidth: '150px', objectFit: 'contain' }}
+            style={{ height: '30px', maxWidth: '140px', objectFit: 'contain' }}
           />
-          <div style={{ height: '20px', width: '1px', backgroundColor: 'rgba(201, 214, 234, 0.2)' }} />
-          <div>
-            <h2 style={{ fontSize: '15px', letterSpacing: '1px', color: '#FFFFFF' }}>AEROTHRUST V3</h2>
-            <span style={{ fontSize: '9px', color: '#C9D6EA', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-              Ground Propulsion Testing Core
-            </span>
-          </div>
+          <div style={{ height: '18px', width: '1px', backgroundColor: 'rgba(148, 163, 184, 0.25)' }} />
+          <h2 style={{ fontSize: '15px', letterSpacing: '1.2px', color: '#F8FAFC' }}>AEROTHRUST V3</h2>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -108,8 +103,8 @@ export default function App() {
             onClick={toggleTheme}
             style={{
               backgroundColor: 'transparent',
-              color: '#C9D6EA',
-              border: '1px solid rgba(201, 214, 234, 0.3)',
+              color: '#CBD5E1',
+              border: '1px solid rgba(148, 163, 184, 0.28)',
               padding: '6px 8px',
               cursor: 'pointer',
               display: 'flex',
@@ -119,21 +114,22 @@ export default function App() {
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {theme === 'dark' ? <SunIcon size={14} color="var(--brand-yellow)" /> : <MoonIcon size={14} color="#C9D6EA" />}
+            {theme === 'dark' ? <SunIcon size={14} color="#E2E8F0" /> : <MoonIcon size={14} color="#CBD5E1" />}
           </button>
 
           <div
+            title={isHardwareStreaming ? 'Telemetry stream active (50 Hz)' : 'Hardware disconnected'}
             style={{
               padding: '4px 10px',
               fontSize: '10px',
               fontWeight: 700,
               letterSpacing: '0.6px',
-              backgroundColor: isHardwareStreaming ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+              backgroundColor: isHardwareStreaming ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
               color: isHardwareStreaming ? 'var(--color-success)' : 'var(--color-danger)',
-              border: isHardwareStreaming ? '1px solid var(--color-success)' : '1px solid var(--color-danger)',
+              border: isHardwareStreaming ? '1px solid rgba(34, 197, 94, 0.45)' : '1px solid rgba(239, 68, 68, 0.45)',
             }}
           >
-            {isHardwareStreaming ? 'STREAMING ACTIVE' : 'OFFLINE'}
+            {isHardwareStreaming ? 'LIVE' : 'OFFLINE'}
           </div>
 
           <EStopButton onTrigger={triggerEStop} isEstopActive={isEstop} />
@@ -187,8 +183,9 @@ export default function App() {
         >
           {/* Force & Torque Cards */}
           <NumericCard
-            title="Axial Thrust"
+            title="Thrust"
             unit="g"
+            tooltip="Static axial thrust (Load Cell 1)"
             getValue={() => latestPacket.current?.thrust_g ?? 0}
             precision={0}
           />
@@ -199,8 +196,9 @@ export default function App() {
           />
 
           <NumericCard
-            title="Reaction Torque"
+            title="Torque"
             unit="g"
+            tooltip="Motor reaction torque (Load Cell 2)"
             getValue={() => latestPacket.current?.torque_g ?? 0}
             precision={0}
           />
@@ -208,14 +206,16 @@ export default function App() {
           {/* Electrical Measurement Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <NumericCard
-              title="Bus Voltage"
+              title="Voltage"
               unit="V"
+              tooltip="Main bus voltage"
               getValue={() => latestPacket.current?.voltage_v ?? 0}
               precision={2}
             />
             <NumericCard
-              title="Bus Current"
+              title="Current"
               unit="A"
+              tooltip="Main bus current"
               getValue={() => latestPacket.current?.current_a ?? 0}
               precision={2}
             />
@@ -225,12 +225,14 @@ export default function App() {
             <NumericCard
               title="Power"
               unit="W"
+              tooltip="Electrical input power (V x I)"
               getValue={() => latestPacket.current?.power_w ?? 0}
               precision={1}
             />
             <NumericCard
               title="Efficiency"
               unit="g/W"
+              tooltip="Propulsion efficiency (Thrust / Power)"
               getValue={() => {
                 const p = latestPacket.current;
                 if (!p || p.power_w <= 0) return 0;
@@ -262,7 +264,7 @@ export default function App() {
               color: 'var(--text-secondary)',
               letterSpacing: '0.8px',
               textTransform: 'uppercase',
-              opacity: 0.75,
+              opacity: 0.7,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

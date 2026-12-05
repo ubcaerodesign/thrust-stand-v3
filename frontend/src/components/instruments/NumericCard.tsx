@@ -3,11 +3,12 @@ import React, { useEffect, useRef } from 'react';
 interface NumericCardProps {
   title: string;
   unit: string;
+  tooltip?: string;
   getValue: () => number | string;
   precision?: number;
 }
 
-export const NumericCard: React.FC<NumericCardProps> = ({ title, unit, getValue, precision = 2 }) => {
+export const NumericCard: React.FC<NumericCardProps> = ({ title, unit, tooltip, getValue, precision = 2 }) => {
   const valueRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export const NumericCard: React.FC<NumericCardProps> = ({ title, unit, getValue,
   }, [getValue, precision]);
 
   return (
-    <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px' }}>
+    <div className="glass-panel" title={tooltip} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px' }}>
       <span style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
         {title}
       </span>

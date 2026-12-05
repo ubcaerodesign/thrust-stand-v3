@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { TransportMode } from '../../types/session';
-import { BoltIcon, RefreshIcon, SpinnerIcon, TuneIcon } from '../common/Icons';
+import { BoltIcon, CrosshairIcon, RefreshIcon, SpinnerIcon, TuneIcon } from '../common/Icons';
 
 interface ConnectionBarProps {
   isHardwareStreaming: boolean;
@@ -126,28 +126,26 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
   const isSerialMode = mode === 'serial' || mode === 'legacy_serial';
 
   return (
-    <div className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '6px 14px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ice)', letterSpacing: '0.8px' }}>
-          HARDWARE TRANSPORT:
-        </span>
+    <div className="glass-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '6px 14px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
         <select
           value={mode}
           onChange={(e) => handleModeChange(e.target.value as TransportMode)}
           disabled={isHardwareStreaming || isLoading}
+          title="Hardware source (Simulator, STM32 USB @ 115200 baud, or Legacy V2 @ 9600 baud)"
           style={{
-            backgroundColor: 'var(--bg-base)',
-            color: 'var(--text-primary)',
-            border: '1px solid rgba(201, 214, 234, 0.3)',
+            backgroundColor: 'var(--input-bg)',
+            color: 'var(--input-text)',
+            border: '1px solid var(--input-border)',
             borderRadius: '0px',
             padding: '4px 8px',
             fontSize: '11px',
             fontFamily: 'var(--font-body)',
           }}
         >
-          <option value="simulator">Virtual Simulator (Built-in)</option>
-          <option value="serial">Physical USB Serial (STM32 Controller - 115200 baud)</option>
-          <option value="legacy_serial">Legacy Arduino Leonardo (V2 - 9600 baud)</option>
+          <option value="simulator">Simulator</option>
+          <option value="serial">USB Serial (STM32)</option>
+          <option value="legacy_serial">Legacy Serial (V2)</option>
         </select>
 
         {isSerialMode && (
@@ -163,10 +161,11 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
                   }
                 }}
                 disabled={isHardwareStreaming || isLoading}
+                title="Select serial COM port"
                 style={{
-                  backgroundColor: 'var(--bg-base)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid rgba(201, 214, 234, 0.3)',
+                  backgroundColor: 'var(--input-bg)',
+                  color: 'var(--input-text)',
+                  border: '1px solid var(--input-border)',
                   borderRadius: '0px',
                   padding: '4px 8px',
                   fontSize: '11px',
@@ -177,23 +176,24 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
                     {p}
                   </option>
                 ))}
-                <option value="__custom__">Manual entry...</option>
+                <option value="__custom__">Manual...</option>
               </select>
             ) : (
               <input
                 type="text"
                 value={port}
                 onChange={(e) => handlePortChange(e.target.value)}
-                placeholder="COM3 or /dev/ttyACM0"
+                placeholder="COM3"
+                title="Enter serial port path (e.g. COM3 or /dev/ttyACM0)"
                 disabled={isHardwareStreaming || isLoading}
                 style={{
-                  backgroundColor: 'var(--bg-base)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid rgba(201, 214, 234, 0.3)',
+                  backgroundColor: 'var(--input-bg)',
+                  color: 'var(--input-text)',
+                  border: '1px solid var(--input-border)',
                   borderRadius: '0px',
                   padding: '4px 8px',
                   fontSize: '11px',
-                  width: '120px',
+                  width: '100px',
                 }}
               />
             )}
@@ -202,13 +202,14 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
               type="button"
               onClick={refreshPorts}
               disabled={isHardwareStreaming || isLoading || isRefreshingPorts}
-              title="Scan and refresh available COM ports"
+              title="Scan and refresh available serial ports"
+              aria-label="Refresh serial ports"
               style={{
                 backgroundColor: 'transparent',
-                color: 'var(--brand-ice)',
-                border: '1px solid rgba(201, 214, 234, 0.3)',
+                color: 'var(--text-secondary)',
+                border: '1px solid var(--input-border)',
                 borderRadius: '0px',
-                padding: '4px 8px',
+                padding: '5px 7px',
                 fontSize: '11px',
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -216,7 +217,7 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
                 justifyContent: 'center',
               }}
             >
-              {isRefreshingPorts ? <SpinnerIcon size={12} color="var(--brand-ice)" /> : <RefreshIcon size={12} color="var(--brand-ice)" />}
+              {isRefreshingPorts ? <SpinnerIcon size={12} color="var(--text-secondary)" /> : <RefreshIcon size={12} color="var(--text-secondary)" />}
             </button>
 
             {isManualPort && availablePorts.length > 0 && (
@@ -226,7 +227,7 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
                 title="Switch back to detected ports"
                 style={{
                   backgroundColor: 'transparent',
-                  color: 'var(--brand-ice)',
+                  color: 'var(--text-secondary)',
                   border: 'none',
                   fontSize: '11px',
                   cursor: 'pointer',
@@ -243,80 +244,46 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <button
           onClick={onOpenLimits}
-          style={{
-            backgroundColor: 'transparent',
-            color: 'var(--brand-ice)',
-            border: '1px solid rgba(201, 214, 234, 0.3)',
-            borderRadius: '0px',
-            padding: '5px 12px',
-            whiteSpace: 'nowrap',
-            fontSize: '11px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-          }}
-          title="Configure soft and hard current limiter caps"
+          style={toolBtnStyle}
+          title="Configure soft and hard current limits"
         >
-          <BoltIcon size={12} color="var(--brand-ice)" />
-          LIMITS...
+          <BoltIcon size={12} color="var(--text-secondary)" />
+          Limits
         </button>
 
         <button
           onClick={onOpenCalibration}
-          style={{
-            backgroundColor: 'transparent',
-            color: 'var(--brand-ice)',
-            border: '1px solid rgba(201, 214, 234, 0.3)',
-            borderRadius: '0px',
-            padding: '5px 12px',
-            minWidth: '125px',
-            whiteSpace: 'nowrap',
-            fontSize: '11px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-          }}
-          title="Open per-channel calibration and tare inspector"
+          style={toolBtnStyle}
+          title="Per-channel calibration and tare"
         >
-          <TuneIcon size={13} color="var(--brand-ice)" />
-          CHANNELS...
+          <TuneIcon size={12} color="var(--text-secondary)" />
+          Channels
         </button>
 
         <button
           onClick={onTareAll}
           disabled={!isHardwareStreaming}
           style={{
-            backgroundColor: 'transparent',
-            color: 'var(--brand-ice)',
-            border: '1px solid rgba(201, 214, 234, 0.3)',
-            borderRadius: '0px',
-            padding: '5px 12px',
-            fontSize: '11px',
-            fontWeight: 700,
-            whiteSpace: 'nowrap',
+            ...toolBtnStyle,
             cursor: isHardwareStreaming ? 'pointer' : 'not-allowed',
             opacity: isHardwareStreaming ? 1 : 0.4,
           }}
-          title="Master tare for all 4 channels (0x0F)"
+          title="Zero all 4 load cell channels (0x0F)"
         >
-          TARE ALL
+          <CrosshairIcon size={12} color="var(--text-secondary)" />
+          Tare
         </button>
 
         <button
           onClick={handleToggleConnect}
           disabled={isLoading}
+          title={isHardwareStreaming ? 'Disconnect hardware transport' : 'Connect to selected hardware source'}
           style={{
             backgroundColor: isHardwareStreaming ? '#7f1d1d' : 'var(--brand-blue)',
             color: '#FFFFFF',
-            border: isHardwareStreaming ? '1px solid var(--color-danger)' : '1px solid var(--brand-ice)',
+            border: isHardwareStreaming ? '1px solid var(--color-danger)' : '1px solid var(--input-border)',
             borderRadius: '0px',
-            padding: '5px 16px',
+            padding: '5px 14px',
             fontSize: '11px',
             fontWeight: 700,
             whiteSpace: 'nowrap',
@@ -324,9 +291,25 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
             transition: 'background-color 0.2s ease',
           }}
         >
-          {isLoading ? 'SYNCING...' : isHardwareStreaming ? 'DISCONNECT' : 'CONNECT'}
+          {isLoading ? 'Syncing...' : isHardwareStreaming ? 'Disconnect' : 'Connect'}
         </button>
       </div>
     </div>
   );
+};
+
+const toolBtnStyle: React.CSSProperties = {
+  backgroundColor: 'transparent',
+  color: 'var(--text-primary)',
+  border: '1px solid var(--input-border)',
+  borderRadius: '0px',
+  padding: '5px 10px',
+  whiteSpace: 'nowrap',
+  fontSize: '11px',
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
 };

@@ -4,17 +4,18 @@
   /* ========================================================================
      FLIGHT DECK (DARK THEME) — Default
      ======================================================================== */
-  --bg-base: #0a141f;                  /* Deep aerospace dark */
-  --bg-surface: #11273B;               /* Primary Dark Navy */
-  --bg-surface-elevated: #16324a;      /* Lighter Navy for cards */
-  --brand-blue: #003565;               /* Official UBC AeroDesign Blue */
-  --brand-ice: #C9D6EA;                /* Ice Blue (Secondary / Accents) */
-  --brand-yellow: #ECEB2A;             /* Emphasis / Safety Yellow */
+  --bg-base: #060b12;                  /* Deep midnight aerospace dark */
+  --bg-surface: #0b1420;               /* Subtle dark navy-slate */
+  --bg-surface-elevated: #101c2c;      /* Subtle elevated slate */
+  --header-bg: #070e17;                /* Dark tactical header */
+  --brand-blue: #0e2a47;               /* Muted deep UBC AeroDesign Blue */
+  --brand-ice: #94a3b8;                /* Soft silver-slate (Secondary / Accents) */
+  --brand-yellow: #E2E8F0;             /* Crisp silver-white primary accent */
   
   /* Typography & Lines */
-  --text-primary: #FFFFFF;
-  --text-secondary: #C9D6EA;
-  --text-accent: #ECEB2A;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94a3b8;
+  --text-accent: #F1F5F9;
 
   /* Fonts (UBC AeroDesign V3 Identity) */
   --font-heading: 'Titillium Web', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -22,25 +23,25 @@
   
   /* Status Colors */
   --color-danger: #ef4444;
-  --color-danger-glow: rgba(239, 68, 68, 0.4);
+  --color-danger-glow: rgba(239, 68, 68, 0.35);
   --color-success: #22c55e;
-  --color-warning: #ECEB2A;
+  --color-warning: #f59e0b;
 
   /* Layout */
   --header-height: 56px;
-  --border-subtle: 1px solid rgba(201, 214, 234, 0.18);
-  --border-active: 1px solid var(--brand-ice);
-  --plot-bg: #0a141f;
+  --border-subtle: 1px solid rgba(148, 163, 184, 0.14);
+  --border-active: 1px solid rgba(226, 232, 240, 0.45);
+  --plot-bg: #050a10;
 
   /* Banner Standby Tokens */
-  --banner-standby-bg: #003565;
-  --banner-standby-text: #C9D6EA;
+  --banner-standby-bg: #0a1929;
+  --banner-standby-text: #94a3b8;
 
   /* Input & Slider Tokens */
-  --input-bg: #0a141f;
-  --input-text: #FFFFFF;
-  --input-border: rgba(201, 214, 234, 0.25);
-  --slider-track: #1e293b;
+  --input-bg: #060b12;
+  --input-text: #F8FAFC;
+  --input-border: rgba(148, 163, 184, 0.22);
+  --slider-track: #132030;
 }
 
 /* ==========================================================================
@@ -50,6 +51,7 @@
   --bg-base: #e2e8f0;                  /* Light slate */
   --bg-surface: #FFFFFF;               /* Pure white panels */
   --bg-surface-elevated: #f1f5f9;      /* Crisp light card */
+  --header-bg: #11273B;                /* Dark header for contrast */
   --brand-blue: #003565;               /* UBC Blue */
   --brand-ice: #003565;                /* High-contrast Navy for labels */
   --brand-yellow: #b45309;             /* Sunlight Amber */
@@ -105,7 +107,7 @@ h1, h2, h3, h4, h5, h6 {
   background-color: var(--bg-surface);
   border: var(--border-subtle);
   border-radius: 0px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
   padding: 12px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -140,7 +142,7 @@ input, select, textarea {
   background: var(--bg-base);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 0px;
 }
 ::-webkit-scrollbar-thumb:hover {

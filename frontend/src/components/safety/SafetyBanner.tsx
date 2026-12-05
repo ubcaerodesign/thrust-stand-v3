@@ -20,8 +20,8 @@ export const SafetyBanner: React.FC<SafetyBannerProps> = ({
 }) => {
   if (!isWsConnected) {
     return (
-      <div style={{ backgroundColor: '#7f1d1d', color: '#FFFFFF', padding: '6px 20px', textAlign: 'center', fontSize: '11px', fontWeight: 700, letterSpacing: '0.8px' }}>
-        BACKEND DAEMON OFFLINE — Launch 'python backend/run.py' in your terminal.
+      <div style={{ backgroundColor: '#7f1d1d', color: '#FFFFFF', padding: '5px 16px', textAlign: 'center', fontSize: '11px', fontWeight: 700, letterSpacing: '0.6px' }}>
+        BACKEND OFFLINE — Start backend service
       </div>
     );
   }
@@ -30,11 +30,12 @@ export const SafetyBanner: React.FC<SafetyBannerProps> = ({
     return (
       <div
         style={{
-          backgroundColor: 'var(--brand-yellow)',
-          color: '#000000',
-          padding: '7px 20px',
+          backgroundColor: '#991b1b',
+          color: '#FFFFFF',
+          borderBottom: '1px solid var(--color-danger)',
+          padding: '6px 16px',
           textAlign: 'center',
-          fontSize: '12px',
+          fontSize: '11px',
           fontWeight: 700,
           letterSpacing: '0.8px',
           display: 'flex',
@@ -43,8 +44,8 @@ export const SafetyBanner: React.FC<SafetyBannerProps> = ({
           gap: '8px',
         }}
       >
-        <EstopIcon size={14} color="#000000" />
-        EMERGENCY STOP ENGAGED — Throttle forced to 0%. Reconnect hardware transport to clear safety latch.
+        <EstopIcon size={14} color="#FFFFFF" />
+        E-STOP ENGAGED — Reconnect hardware to reset
       </div>
     );
   }
@@ -53,57 +54,39 @@ export const SafetyBanner: React.FC<SafetyBannerProps> = ({
     return (
       <div
         style={{
-          backgroundColor: 'var(--brand-yellow)',
-          color: '#000000',
-          padding: '6px 20px',
+          backgroundColor: '#92400e',
+          color: '#FFFFFF',
+          borderBottom: '1px solid var(--color-warning)',
+          padding: '5px 16px',
           textAlign: 'center',
           fontSize: '11px',
           fontWeight: 700,
-          letterSpacing: '0.8px',
+          letterSpacing: '0.6px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '8px',
         }}
       >
-        <BoltIcon size={13} color="#000000" />
-        CURRENT CAP ACTIVE: Motor draw reached soft limit ({softCurrentLimit.toFixed(1)} A) — Throttle automatically scaled back to protect ESC.
+        <BoltIcon size={13} color="#FFFFFF" />
+        CURRENT LIMIT ACTIVE ({softCurrentLimit.toFixed(1)} A) — Throttle scaled back
       </div>
     );
   }
 
-  if (!isHardwareStreaming) {
+  if (isHardwareStreaming && voltage > 0 && voltage < 10.5) {
     return (
       <div
         style={{
-          backgroundColor: 'var(--banner-standby-bg)',
-          color: 'var(--banner-standby-text)',
-          borderBottom: 'var(--border-subtle)',
-          padding: '6px 20px',
-          textAlign: 'center',
-          fontSize: '11px',
-          fontWeight: 700,
-          letterSpacing: '0.6px',
-        }}
-      >
-        STANDBY — Hardware transport disconnected. Select a transport below and click CONNECT.
-      </div>
-    );
-  }
-
-  if (voltage > 0 && voltage < 10.5) {
-    return (
-      <div
-        style={{
-          backgroundColor: 'var(--color-warning)',
-          color: '#000000',
-          padding: '6px 20px',
+          backgroundColor: '#92400e',
+          color: '#FFFFFF',
+          padding: '5px 16px',
           textAlign: 'center',
           fontSize: '11px',
           fontWeight: 700,
         }}
       >
-        CRITICAL BATTERY SAG: {voltage.toFixed(2)} V — Safe discharge threshold breached.
+        LOW VOLTAGE: {voltage.toFixed(2)} V
       </div>
     );
   }

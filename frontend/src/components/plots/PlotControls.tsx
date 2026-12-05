@@ -1,5 +1,5 @@
 import React from 'react';
-import { SinglePaneIcon, DualSplitIcon, GridPaneIcon } from '../common/Icons';
+import { SinglePaneIcon, DualSplitIcon, GridPaneIcon, ResetIcon } from '../common/Icons';
 
 export type ActivePlotTab = 'thrust_time' | 'torque_time' | 'electrical_time' | 'thrust_throttle';
 export type LayoutMode = 'single' | 'split' | 'grid';
@@ -32,26 +32,26 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
           <button
             onClick={() => onLayoutChange('single')}
             style={layoutBtnStyle(layoutMode === 'single')}
-            title="Single Large Graph View"
+            title="Single graph view"
             aria-label="Single View"
           >
-            <SinglePaneIcon size={14} color={layoutMode === 'single' ? '#FFFFFF' : 'var(--text-primary)'} />
+            <SinglePaneIcon size={14} color={layoutMode === 'single' ? '#FFFFFF' : 'var(--text-secondary)'} />
           </button>
           <button
             onClick={() => onLayoutChange('split')}
             style={layoutBtnStyle(layoutMode === 'split')}
-            title="Dual Split View (Thrust + Selected Right Pane)"
+            title="Dual split view"
             aria-label="Dual Split View"
           >
-            <DualSplitIcon size={14} color={layoutMode === 'split' ? '#FFFFFF' : 'var(--text-primary)'} />
+            <DualSplitIcon size={14} color={layoutMode === 'split' ? '#FFFFFF' : 'var(--text-secondary)'} />
           </button>
           <button
             onClick={() => onLayoutChange('grid')}
             style={layoutBtnStyle(layoutMode === 'grid')}
-            title="4-Graph 2x2 Matrix (Thrust, Torque, Electrical, Throttle Curve)"
+            title="2x2 matrix view"
             aria-label="2x2 Grid View"
           >
-            <GridPaneIcon size={14} color={layoutMode === 'grid' ? '#FFFFFF' : 'var(--text-primary)'} />
+            <GridPaneIcon size={14} color={layoutMode === 'grid' ? '#FFFFFF' : 'var(--text-secondary)'} />
           </button>
         </div>
 
@@ -60,27 +60,31 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             <button
               onClick={() => onTabChange('thrust_time')}
+              title="Axial Thrust & RPM vs. Time"
               style={tabStyle(activeTab === 'thrust_time')}
             >
               Thrust & RPM
             </button>
             <button
               onClick={() => onTabChange('torque_time')}
+              title="Reaction Torque (Load Cell 2)"
               style={tabStyle(activeTab === 'torque_time')}
             >
-              Reaction Torque (LC2)
+              Torque
             </button>
             <button
               onClick={() => onTabChange('electrical_time')}
+              title="Bus Voltage & Current"
               style={tabStyle(activeTab === 'electrical_time')}
             >
-              Electrical (V & A)
+              Electrical
             </button>
             <button
               onClick={() => onTabChange('thrust_throttle')}
+              title="Thrust vs. Throttle (%)"
               style={tabStyle(activeTab === 'thrust_throttle')}
             >
-              Thrust vs. Throttle (%)
+              Thrust Curve
             </button>
           </div>
         )}
@@ -88,24 +92,27 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
         {/* Right Pane Selector for Dual Split View */}
         {layoutMode === 'split' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 700 }}>Right Pane:</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 700 }}>Right:</span>
             <button
               onClick={() => onTabChange('torque_time')}
+              title="Reaction Torque (Load Cell 2)"
               style={tabStyle(activeTab === 'torque_time' || activeTab === 'thrust_time')}
             >
-              Reaction Torque (LC2)
+              Torque
             </button>
             <button
               onClick={() => onTabChange('electrical_time')}
+              title="Bus Voltage & Current"
               style={tabStyle(activeTab === 'electrical_time')}
             >
-              Electrical (V & A)
+              Electrical
             </button>
             <button
               onClick={() => onTabChange('thrust_throttle')}
+              title="Thrust vs. Throttle (%)"
               style={tabStyle(activeTab === 'thrust_throttle')}
             >
-              Thrust vs. Throttle (%)
+              Thrust Curve
             </button>
           </div>
         )}
@@ -118,8 +125,8 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
           disabled={!isZoomedOrPaused}
           style={{
             backgroundColor: isZoomedOrPaused ? 'var(--brand-blue)' : 'transparent',
-            border: isZoomedOrPaused ? '1px solid var(--brand-yellow)' : 'var(--border-subtle)',
-            color: isZoomedOrPaused ? 'var(--brand-yellow)' : 'var(--text-secondary)',
+            border: isZoomedOrPaused ? '1px solid var(--text-accent)' : 'var(--border-subtle)',
+            color: isZoomedOrPaused ? 'var(--text-accent)' : 'var(--text-secondary)',
             borderRadius: '0px',
             padding: '4px 10px',
             fontSize: '11px',
@@ -127,14 +134,19 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
             cursor: isZoomedOrPaused ? 'pointer' : 'default',
             opacity: isZoomedOrPaused ? 1 : 0.45,
             transition: 'all 0.15s ease',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
           }}
-          title="Jump back to live present telemetry"
+          title="Jump back to live telemetry"
         >
-          Jump to Present ↺
+          <ResetIcon size={11} color={isZoomedOrPaused ? 'var(--text-accent)' : 'var(--text-secondary)'} />
+          Live
         </button>
 
         <button
           onClick={onClear}
+          title="Clear plot history buffer"
           style={{
             background: 'transparent',
             border: 'var(--border-subtle)',
@@ -146,7 +158,7 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
             cursor: 'pointer',
           }}
         >
-          Clear Buffer
+          Clear
         </button>
       </div>
     </div>
@@ -155,7 +167,7 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
 
 const layoutBtnStyle = (isActive: boolean): React.CSSProperties => ({
   backgroundColor: isActive ? 'var(--brand-blue)' : 'transparent',
-  color: isActive ? '#FFFFFF' : 'var(--text-primary)',
+  color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
   border: 'none',
   borderRadius: '0px',
   padding: '5px 8px',
@@ -167,9 +179,9 @@ const layoutBtnStyle = (isActive: boolean): React.CSSProperties => ({
 });
 
 const tabStyle = (isActive: boolean): React.CSSProperties => ({
-  backgroundColor: isActive ? 'var(--brand-surface-elevated)' : 'transparent',
-  color: isActive ? 'var(--brand-yellow)' : 'var(--text-primary)',
-  border: isActive ? '1px solid var(--brand-yellow)' : 'var(--border-subtle)',
+  backgroundColor: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
+  color: isActive ? 'var(--text-accent)' : 'var(--text-secondary)',
+  border: isActive ? '1px solid var(--text-accent)' : 'var(--border-subtle)',
   borderRadius: '0px',
   padding: '4px 10px',
   fontSize: '11px',

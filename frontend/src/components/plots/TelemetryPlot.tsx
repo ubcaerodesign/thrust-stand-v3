@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { ActivePlotTab, LayoutMode } from './PlotControls';
 import { TelemetryPacket } from '../../types/telemetry';
+import { ResetIcon } from '../common/Icons';
 
 interface TelemetryPlotProps {
   activeTab: ActivePlotTab;
@@ -98,10 +99,10 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
     const rightTab: ActivePlotTab = activeTab === 'thrust_time' ? 'torque_time' : activeTab;
     const rightTitle =
       rightTab === 'torque_time'
-        ? 'Reaction Torque (Load Cell 2)'
+        ? 'Torque'
         : rightTab === 'electrical_time'
-        ? 'Electrical (Voltage & Current)'
-        : 'Thrust vs. Throttle (%) Curve';
+        ? 'Voltage & Current'
+        : 'Thrust vs. Throttle';
 
     return (
       <div
@@ -119,7 +120,7 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="split-left"
           tab="thrust_time"
-          title="Axial Thrust & RPM (Load Cell 1)"
+          title="Thrust & RPM"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -159,7 +160,7 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-thrust"
           tab="thrust_time"
-          title="Axial Thrust & RPM (Load Cell 1)"
+          title="Thrust & RPM"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -171,7 +172,7 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-torque"
           tab="torque_time"
-          title="Reaction Torque (Load Cell 2)"
+          title="Torque"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -183,7 +184,7 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-electrical"
           tab="electrical_time"
-          title="Electrical (Voltage & Current)"
+          title="Voltage & Current"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -195,7 +196,7 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-throttle"
           tab="thrust_throttle"
-          title="Thrust vs. Throttle (%) Curve"
+          title="Thrust vs. Throttle"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -483,7 +484,7 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
           height: '100%',
           display: 'block',
           borderRadius: '0px',
-          backgroundColor: theme === 'light' ? '#FFFFFF' : '#0a141f',
+          backgroundColor: theme === 'light' ? '#FFFFFF' : '#050a10',
           transition: 'background-color 0.2s ease',
         }}
       />
@@ -499,17 +500,21 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
             right: '8px',
             backgroundColor: 'var(--brand-blue)',
             color: '#FFFFFF',
-            border: '1px solid var(--brand-ice)',
+            border: '1px solid var(--input-border)',
             borderRadius: '0px',
             padding: '3px 8px',
             fontSize: '10px',
             fontWeight: 700,
             cursor: 'pointer',
             zIndex: 10,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
           }}
-          title="Jump back to live present telemetry"
+          title="Jump back to live telemetry"
         >
-          Jump to Present ↺
+          <ResetIcon size={10} color="#FFFFFF" />
+          Live
         </button>
       )}
     </div>
@@ -530,15 +535,15 @@ function drawPlot(
   const isLight = theme === 'light';
 
   const colors = {
-    bgGrid: isLight ? 'rgba(0, 53, 101, 0.12)' : 'rgba(201, 214, 234, 0.08)',
-    textTitle: isLight ? '#0f172a' : '#C9D6EA',
-    textPlaceholder: isLight ? '#334155' : 'rgba(201, 214, 234, 0.85)',
-    thrustLine: isLight ? '#b45309' : '#ECEB2A',
+    bgGrid: isLight ? 'rgba(0, 53, 101, 0.12)' : 'rgba(148, 163, 184, 0.08)',
+    textTitle: isLight ? '#0f172a' : '#94a3b8',
+    textPlaceholder: isLight ? '#334155' : 'rgba(148, 163, 184, 0.75)',
+    thrustLine: isLight ? '#b45309' : '#F8FAFC',
     rpmLine: isLight ? '#0284c7' : '#38bdf8',
-    torqueLine: isLight ? '#7c3aed' : '#a855f7',
-    currentLine: isLight ? '#dc2626' : '#ef4444',
-    voltageLine: isLight ? '#16a34a' : '#22c55e',
-    zeroBaseline: isLight ? 'rgba(15, 23, 42, 0.4)' : 'rgba(201, 214, 234, 0.35)',
+    torqueLine: isLight ? '#7c3aed' : '#c084fc',
+    currentLine: isLight ? '#dc2626' : '#f87171',
+    voltageLine: isLight ? '#16a34a' : '#4ade80',
+    zeroBaseline: isLight ? 'rgba(15, 23, 42, 0.4)' : 'rgba(148, 163, 184, 0.3)',
   };
 
   const padLeft = 52;
@@ -571,7 +576,7 @@ function drawPlot(
     ctx.fillStyle = colors.textPlaceholder;
     ctx.font = '700 12px Lato, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Awaiting live telemetry stream...', width / 2, height / 2);
+    ctx.fillText('Awaiting telemetry...', width / 2, height / 2);
     return;
   }
 

@@ -114,27 +114,28 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
-            MANUAL ACTUATION
+            Throttle
           </span>
           {isSequenceRunning && (
-            <span style={{ fontSize: '11px', color: 'var(--brand-yellow)', fontWeight: 700 }}>
-              (LOCKED: Auto-Sequence Running)
+            <span style={{ fontSize: '10px', color: 'var(--text-accent)', fontWeight: 700, textTransform: 'uppercase' }}>
+              Locked · Sequence
             </span>
           )}
           {isSoftLimitActive && !isSequenceRunning && (
-            <span style={{ fontSize: '11px', color: 'var(--brand-yellow)', fontWeight: 700 }}>
-              (CURRENT CAPPED: SCALE-BACK ACTIVE)
+            <span style={{ fontSize: '10px', color: 'var(--color-warning)', fontWeight: 700, textTransform: 'uppercase' }}>
+              Current Cap
             </span>
           )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-secondary)' }}>
-            <span style={{ fontWeight: 700 }}>PROTOCOL:</span>
+            <span style={{ fontWeight: 700 }}>Mode</span>
             <select
               value={mode}
               onChange={(e) => setMode(e.target.value as ProtocolMode)}
               disabled={isSequenceRunning || !isDshotEnabled}
+              title="ESC control signal protocol"
               style={{
                 backgroundColor: 'var(--input-bg)',
                 color: 'var(--input-text)',
@@ -146,9 +147,9 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
               }}
             >
               <option value="dshot" disabled={!isDshotEnabled}>
-                {isDshotEnabled ? 'D-Shot Telemetry' : 'D-Shot (No Sensor)'}
+                {isDshotEnabled ? 'D-Shot' : 'D-Shot (N/A)'}
               </option>
-              <option value="pwm">Standard PWM</option>
+              <option value="pwm">PWM</option>
             </select>
           </div>
         </div>
@@ -163,10 +164,11 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
           value={throttle}
           onChange={(e) => sendThrottle(parseFloat(e.target.value), false)}
           disabled={isDisabled}
+          title="Manual throttle percentage"
           style={{
             flex: 1,
             cursor: isDisabled ? 'not-allowed' : 'pointer',
-            accentColor: 'var(--brand-yellow)',
+            accentColor: 'var(--text-accent)',
             backgroundColor: 'var(--slider-track)',
             height: '6px',
             border: 'none',
@@ -179,20 +181,20 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
           minWidth: '70px',
           textAlign: 'right',
           fontVariantNumeric: 'tabular-nums',
-          color: isDisabled ? 'var(--text-secondary)' : 'var(--brand-yellow)'
+          color: isDisabled ? 'var(--text-secondary)' : 'var(--text-accent)'
         }}>
           {throttle.toFixed(1)}%
         </span>
       </div>
 
       <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-        <button onClick={() => sendThrottle(0, true)} disabled={isDisabled} style={btnStyle}>0% IDLE</button>
-        <button onClick={() => sendThrottle(throttle - 5, true)} disabled={isDisabled} style={btnStyle}>-5%</button>
-        <button onClick={() => sendThrottle(throttle - 1, true)} disabled={isDisabled} style={btnStyle}>-1%</button>
-        <button onClick={() => sendThrottle(throttle + 1, true)} disabled={isDisabled} style={btnStyle}>+1%</button>
-        <button onClick={() => sendThrottle(throttle + 5, true)} disabled={isDisabled} style={btnStyle}>+5%</button>
-        <button onClick={() => sendThrottle(25, true)} disabled={isDisabled} style={btnStyle}>25%</button>
-        <button onClick={() => sendThrottle(50, true)} disabled={isDisabled} style={btnStyle}>50%</button>
+        <button onClick={() => sendThrottle(0, true)} disabled={isDisabled} title="Cut throttle to 0% idle" style={btnStyle}>0%</button>
+        <button onClick={() => sendThrottle(throttle - 5, true)} disabled={isDisabled} title="Decrease throttle by 5%" style={btnStyle}>-5%</button>
+        <button onClick={() => sendThrottle(throttle - 1, true)} disabled={isDisabled} title="Decrease throttle by 1%" style={btnStyle}>-1%</button>
+        <button onClick={() => sendThrottle(throttle + 1, true)} disabled={isDisabled} title="Increase throttle by 1%" style={btnStyle}>+1%</button>
+        <button onClick={() => sendThrottle(throttle + 5, true)} disabled={isDisabled} title="Increase throttle by 5%" style={btnStyle}>+5%</button>
+        <button onClick={() => sendThrottle(25, true)} disabled={isDisabled} title="Set throttle to 25%" style={btnStyle}>25%</button>
+        <button onClick={() => sendThrottle(50, true)} disabled={isDisabled} title="Set throttle to 50%" style={btnStyle}>50%</button>
       </div>
     </div>
   );

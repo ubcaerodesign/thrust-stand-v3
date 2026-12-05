@@ -65,12 +65,12 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
     const hardVal = parseFloat(hardLimit);
 
     if (isNaN(softVal) || isNaN(hardVal) || softVal <= 0 || hardVal <= 0) {
-      setFeedback({ text: 'Please enter valid positive current limit values.', success: false });
+      setFeedback({ text: 'Enter positive current values.', success: false });
       return;
     }
 
     if (softVal >= hardVal) {
-      setFeedback({ text: 'Soft limit must be strictly less than hard cutoff limit.', success: false });
+      setFeedback({ text: 'Soft limit must be below hard cutoff.', success: false });
       return;
     }
 
@@ -81,22 +81,18 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
         hard_current_a: hardVal,
         soft_limit_enabled: softEnabled,
       });
-      setFeedback({ text: 'Current limit thresholds saved successfully.', success: true });
+      setFeedback({ text: 'Limits saved.', success: true });
       setTimeout(() => setFeedback(null), 3000);
     } catch (err) {
-      setFeedback({ text: `Failed to save limits: ${(err as Error).message}`, success: false });
+      setFeedback({ text: `Save failed: ${(err as Error).message}`, success: false });
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} title="Current Limiting & ESC Protection" onClose={onClose}>
+    <Modal isOpen={isOpen} title="Current Limits" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-          Protect motors, ESCs, and batteries against thermal overload. The <strong>Soft Limiter</strong> rolls back throttle to stay below the target cap, while the <strong>Hard Limiter</strong> cuts throttle immediately if current exceeds the fail-safe threshold.
-        </p>
-
         {/* Live Telemetry Bar */}
         <div style={{
           display: 'grid',
@@ -107,11 +103,11 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
           border: 'var(--border-subtle)',
         }}>
           <div>
-            <span style={labelStyle}>Live Current</span>
-            <span ref={currentRef} style={{ ...valStyle, color: 'var(--brand-yellow)' }}>0.00 A</span>
+            <span style={labelStyle}>Current</span>
+            <span ref={currentRef} style={{ ...valStyle, color: 'var(--text-accent)' }}>0.00 A</span>
           </div>
           <div>
-            <span style={labelStyle}>Bus Voltage</span>
+            <span style={labelStyle}>Voltage</span>
             <span ref={voltageRef} style={valStyle}>0.00 V</span>
           </div>
           <div>
@@ -122,17 +118,17 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
 
         {/* Threshold Inputs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div>
+          <div title="Automatically scales back throttle if current stays above threshold for >60ms">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
               <label style={{ ...labelStyle, marginBottom: 0 }}>
-                Soft Current Limit (Amps) — Throttle Rollback
+                Soft Limit (A)
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', cursor: 'pointer', color: 'var(--text-primary)' }}>
                 <input
                   type="checkbox"
                   checked={softEnabled}
                   onChange={(e) => setSoftEnabled(e.target.checked)}
-                  style={{ accentColor: 'var(--brand-yellow)' }}
+                  style={{ accentColor: 'var(--text-accent)' }}
                 />
                 Enabled
               </label>
@@ -147,14 +143,11 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
               onChange={(e) => setSoftLimit(e.target.value)}
               style={{ width: '100%', padding: '6px 8px', fontSize: '12px' }}
             />
-            <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
-              Automatically scales back throttle command if current stays above this threshold for &gt;60ms.
-            </span>
           </div>
 
-          <div>
+          <div title="Triggers immediate E-Stop if current breaches cap for >80ms (or >140% instant)">
             <label style={labelStyle}>
-              Hard Over-Current Limit (Amps) — Emergency Cutoff
+              Hard Cutoff (A)
             </label>
             <input
               type="number"
@@ -165,9 +158,6 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
               onChange={(e) => setHardLimit(e.target.value)}
               style={{ width: '100%', padding: '6px 8px', fontSize: '12px' }}
             />
-            <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
-              Triggers an instant Emergency Stop (E-Stop) if current breaches this cap for &gt;80ms (or &gt;140% instant).
-            </span>
           </div>
         </div>
 
@@ -213,7 +203,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
             style={{
               backgroundColor: 'var(--brand-blue)',
               color: '#FFFFFF',
-              border: '1px solid var(--brand-ice)',
+              border: '1px solid var(--input-border)',
               borderRadius: '0px',
               padding: '5px 16px',
               fontSize: '11px',
@@ -225,7 +215,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
             }}
           >
             <BoltIcon size={11} color="#FFFFFF" />
-            {isSaving ? 'SAVING...' : 'APPLY LIMITS'}
+            {isSaving ? 'Saving...' : 'Apply'}
           </button>
         </div>
       </div>

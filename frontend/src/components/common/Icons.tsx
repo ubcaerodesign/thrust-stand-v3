@@ -45,7 +45,7 @@ export const RefreshIcon: React.FC<IconProps> = ({ size = 13, color = 'currentCo
 
 export const SpinnerIcon: React.FC<IconProps> = ({ size = 13, color = 'currentColor', style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ ...style, animation: 'spin 1s linear infinite' }}>
-    <circle cx="12" cy="12" r="9" stroke="rgba(201, 214, 234, 0.25)" strokeWidth="2.5" />
+    <circle cx="12" cy="12" r="9" stroke="rgba(148, 163, 184, 0.25)" strokeWidth="2.5" />
     <path d="M12 3a9 9 0 0 1 9 9" stroke={color} strokeWidth="2.5" strokeLinecap="square" />
   </svg>
 );
@@ -64,9 +64,25 @@ export const TuneIcon: React.FC<IconProps> = ({ size = 13, color = 'currentColor
   </svg>
 );
 
+export const CrosshairIcon: React.FC<IconProps> = ({ size = 13, color = 'currentColor', style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
+    <circle cx="12" cy="12" r="7" stroke={color} strokeWidth="2" />
+    <line x1="12" y1="2" x2="12" y2="6" stroke={color} strokeWidth="2" strokeLinecap="square" />
+    <line x1="12" y1="18" x2="12" y2="22" stroke={color} strokeWidth="2" strokeLinecap="square" />
+    <line x1="2" y1="12" x2="6" y2="12" stroke={color} strokeWidth="2" strokeLinecap="square" />
+    <line x1="18" y1="12" x2="22" y2="12" stroke={color} strokeWidth="2" strokeLinecap="square" />
+  </svg>
+);
+
 export const PlayIcon: React.FC<IconProps> = ({ size = 12, color = 'currentColor', style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
     <polygon points="5 3 19 12 5 21 5 3" fill={color} stroke={color} strokeWidth="1.5" strokeLinejoin="miter" />
+  </svg>
+);
+
+export const StopIcon: React.FC<IconProps> = ({ size = 11, color = 'currentColor', style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
+    <rect x="4" y="4" width="16" height="16" fill={color} />
   </svg>
 );
 

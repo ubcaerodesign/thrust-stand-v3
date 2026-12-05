@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { Modal } from '../common/Modal';
 import { StartSessionPayload, CompetitionClass } from '../../types/session';
-import { DownloadIcon, RecordDot } from '../common/Icons';
+import { DownloadIcon, RecordDot, StopIcon } from '../common/Icons';
 
 interface SessionRecorderProps {
   isHardwareStreaming: boolean;
@@ -166,21 +166,23 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
       {/* Header Row: Label & Status */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.8px', textTransform: 'uppercase' }}>
-          Session Logger
+          Session
         </span>
 
         {isRecording ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--color-danger)', fontWeight: 700, fontSize: '11px' }}>
               <RecordDot size={8} color="var(--color-danger)" />
-              REC [{activeRunId}]
+              {activeRunId}
             </span>
-            <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '13px', color: 'var(--brand-yellow)' }}>
+            <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '13px', color: 'var(--text-accent)' }}>
               {formatTime(elapsedSec)}
             </span>
           </div>
         ) : (
-          <span style={{ fontSize: '10px', color: 'var(--text-secondary)', fontWeight: 700, letterSpacing: '0.5px' }}>STANDBY</span>
+          <span style={{ fontSize: '10px', color: 'var(--text-secondary)', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+            Idle
+          </span>
         )}
       </div>
 
@@ -189,6 +191,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
         {isRecording ? (
           <button
             onClick={handleStop}
+            title="Stop recording and export CSV"
             style={{
               flex: 1,
               backgroundColor: 'var(--color-danger)',
@@ -199,28 +202,39 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
               fontWeight: 700,
               fontSize: '11px',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
             }}
           >
-            STOP & EXPORT
+            <StopIcon size={10} color="#FFFFFF" />
+            Stop & Export
           </button>
         ) : (
           <button
             onClick={() => setIsModalOpen(true)}
             disabled={!isHardwareStreaming}
+            title="Start a new telemetry recording session"
             style={{
               flex: 1,
               backgroundColor: 'var(--brand-blue)',
               color: '#FFFFFF',
-              border: '1px solid var(--brand-ice)',
+              border: '1px solid var(--input-border)',
               borderRadius: '0px',
               padding: '6px 10px',
               fontWeight: 700,
               fontSize: '11px',
               cursor: isHardwareStreaming ? 'pointer' : 'not-allowed',
               opacity: isHardwareStreaming ? 1 : 0.4,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
             }}
           >
-            NEW TEST RUN
+            <RecordDot size={8} color="var(--color-danger)" />
+            Record
           </button>
         )}
 
@@ -254,7 +268,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
         )}
       </div>
 
-      <Modal isOpen={isModalOpen} title="Test Run Configuration" onClose={() => setIsModalOpen(false)}>
+      <Modal isOpen={isModalOpen} title="New Recording" onClose={() => setIsModalOpen(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div>
             <label style={labelStyle}>Run Name</label>
@@ -268,17 +282,17 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
 
           <div style={{ display: 'flex', gap: '10px' }}>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>Competition Class</label>
+              <label style={labelStyle}>Class</label>
               <select
                 value={form.competition_class}
                 onChange={(e) => setForm({ ...form, competition_class: e.target.value as CompetitionClass })}
               >
-                <option value="MCR">Micro Class (MCR)</option>
-                <option value="ADV">Advanced Class (ADV)</option>
+                <option value="MCR">Micro (MCR)</option>
+                <option value="ADV">Advanced (ADV)</option>
               </select>
             </div>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>Battery Pack</label>
+              <label style={labelStyle}>Battery</label>
               <input
                 type="text"
                 value={form.battery_config}
@@ -289,7 +303,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
           </div>
 
           <div>
-            <label style={labelStyle}>Motor Model</label>
+            <label style={labelStyle}>Motor</label>
             <input
               type="text"
               value={form.motor_model}
@@ -299,7 +313,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
           </div>
 
           <div>
-            <label style={labelStyle}>Propeller Spec</label>
+            <label style={labelStyle}>Propeller</label>
             <input
               type="text"
               value={form.propeller_model}
@@ -312,7 +326,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
             <label style={labelStyle}>Notes</label>
             <textarea
               value={form.notes}
-              placeholder="Optional test notes..."
+              placeholder="Optional notes..."
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               rows={2}
               style={{ resize: 'none' }}
@@ -320,11 +334,11 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
-            <button onClick={() => setIsModalOpen(false)} style={{ ...btnStyle, backgroundColor: '#334155' }}>
+            <button onClick={() => setIsModalOpen(false)} style={{ ...btnStyle, backgroundColor: 'var(--bg-surface-elevated)', border: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
               Cancel
             </button>
-            <button onClick={handleStart} style={{ ...btnStyle, backgroundColor: 'var(--brand-blue)', border: '1px solid var(--brand-ice)' }}>
-              Start Recording
+            <button onClick={handleStart} style={{ ...btnStyle, backgroundColor: 'var(--brand-blue)', border: '1px solid var(--input-border)' }}>
+              Start
             </button>
           </div>
         </div>

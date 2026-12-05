@@ -24,10 +24,10 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
         if (rpmRef.current) rpmRef.current.textContent = 'N/A';
         if (freqRef.current) freqRef.current.textContent = '--- Hz';
         if (statusBadgeRef.current) {
-          statusBadgeRef.current.textContent = 'NO TELEMETRY (PWM)';
-          statusBadgeRef.current.style.color = '#64748b';
-          statusBadgeRef.current.style.backgroundColor = 'rgba(148, 163, 184, 0.18)';
-          statusBadgeRef.current.style.borderColor = 'rgba(148, 163, 184, 0.4)';
+          statusBadgeRef.current.textContent = 'PWM';
+          statusBadgeRef.current.style.color = 'var(--text-secondary)';
+          statusBadgeRef.current.style.backgroundColor = 'rgba(148, 163, 184, 0.14)';
+          statusBadgeRef.current.style.borderColor = 'rgba(148, 163, 184, 0.35)';
         }
         animId = requestAnimationFrame(loop);
         return;
@@ -47,15 +47,15 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
 
       if (statusBadgeRef.current) {
         if (rpm > 50) {
-          statusBadgeRef.current.textContent = 'D-SHOT ACTIVE';
+          statusBadgeRef.current.textContent = 'ACTIVE';
           statusBadgeRef.current.style.color = '#16a34a';
           statusBadgeRef.current.style.backgroundColor = 'rgba(22, 163, 74, 0.15)';
           statusBadgeRef.current.style.borderColor = 'rgba(22, 163, 74, 0.4)';
         } else {
-          statusBadgeRef.current.textContent = 'D-SHOT IDLE';
+          statusBadgeRef.current.textContent = 'IDLE';
           statusBadgeRef.current.style.color = 'var(--text-secondary)';
-          statusBadgeRef.current.style.backgroundColor = 'rgba(148, 163, 184, 0.15)';
-          statusBadgeRef.current.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+          statusBadgeRef.current.style.backgroundColor = 'rgba(148, 163, 184, 0.12)';
+          statusBadgeRef.current.style.borderColor = 'rgba(148, 163, 184, 0.28)';
         }
       }
 
@@ -67,14 +67,19 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
   }, [getRPM, isDshotEnabled, poles]);
 
   return (
-    <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}>
+    <div
+      className="glass-panel"
+      title="ESC digital telemetry (Bidirectional D-Shot)"
+      style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}
+    >
       {/* Header with Title and Link Status Badge */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.8px', fontWeight: 700 }}>
-          ESC Telemetry (D-Shot)
+          Motor Speed
         </span>
         <span
           ref={statusBadgeRef}
+          title={isDshotEnabled ? 'Bidirectional D-Shot telemetry status' : 'No RPM telemetry in standard PWM mode'}
           style={{
             fontSize: '10px',
             fontWeight: 700,
@@ -86,7 +91,7 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
             transition: 'all 0.2s ease',
           }}
         >
-          {isDshotEnabled ? 'D-SHOT IDLE' : 'NO TELEMETRY (PWM)'}
+          {isDshotEnabled ? 'IDLE' : 'PWM'}
         </span>
       </div>
 
@@ -99,7 +104,7 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
               fontFamily: 'var(--font-heading)',
               fontSize: '26px',
               fontWeight: 700,
-              color: isDshotEnabled ? 'var(--brand-yellow)' : 'var(--text-secondary)',
+              color: isDshotEnabled ? 'var(--text-accent)' : 'var(--text-secondary)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -109,9 +114,12 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
         </div>
 
         {/* Commutation Frequency Subtitle */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
+        <div
+          title="Electrical commutation frequency"
+          style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}
+        >
           <span style={{ fontSize: '10px', color: 'var(--text-secondary)', opacity: 0.85, textTransform: 'uppercase', fontWeight: 700 }}>
-            Commutation
+            Freq
           </span>
           <span
             ref={freqRef}
@@ -140,7 +148,7 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
           color: 'var(--text-secondary)',
         }}
       >
-        <span style={{ fontWeight: 700 }}>Motor Poles:</span>
+        <span style={{ fontWeight: 700 }}>Poles</span>
         <select
           value={poles}
           onChange={(e) => setPoles(Number(e.target.value))}
@@ -157,11 +165,11 @@ export const EscTelemetryCard: React.FC<EscTelemetryCardProps> = ({
           }}
           title="Magnetic poles of the brushless motor (Sunnysky 2216 / 2814 are 14 poles = 7 pole pairs)"
         >
-          <option value={14}>14 Poles (7 Pairs - Default)</option>
-          <option value={12}>12 Poles (6 Pairs)</option>
-          <option value={10}>10 Poles (5 Pairs)</option>
-          <option value={8}>8 Poles (4 Pairs)</option>
-          <option value={6}>6 Poles (3 Pairs)</option>
+          <option value={14}>14 Poles (7P)</option>
+          <option value={12}>12 Poles (6P)</option>
+          <option value={10}>10 Poles (5P)</option>
+          <option value={8}>8 Poles (4P)</option>
+          <option value={6}>6 Poles (3P)</option>
         </select>
       </div>
     </div>

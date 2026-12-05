@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { SequencePreset, SequenceStatus } from '../../types/sequence';
-import { BoltIcon, PlayIcon } from '../common/Icons';
+import { BoltIcon, PlayIcon, StopIcon, TuneIcon } from '../common/Icons';
 
 interface SequenceControllerProps {
   isHardwareStreaming: boolean;
@@ -144,20 +144,24 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
     <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.8px' }}>
-            AUTO SEQUENCER:
+          <span
+            title="Automated throttle sweep sequencer"
+            style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.8px', textTransform: 'uppercase' }}
+          >
+            Sequence
           </span>
 
           {isRunning ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--brand-yellow)' }}>
-              <BoltIcon size={12} color="var(--brand-yellow)" />
-              EXECUTING: {sequenceStatus?.preset_name}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--text-accent)' }}>
+              <BoltIcon size={12} color="var(--text-accent)" />
+              {sequenceStatus?.preset_name}
             </span>
           ) : (
             <select
               value={selectedPresetId}
               onChange={(e) => setSelectedPresetId(e.target.value)}
               disabled={isRunning}
+              title="Select automated sweep recipe or custom parameters"
               style={{
                 backgroundColor: 'var(--input-bg)',
                 color: 'var(--input-text)',
@@ -174,7 +178,7 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
                   {p.name} ({p.total_duration_sec}s)
                 </option>
               ))}
-              <option value="custom">⚙️ Custom Sweep Settings...</option>
+              <option value="custom">Custom Sweep...</option>
             </select>
           )}
         </div>
@@ -183,6 +187,7 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
           {isRunning ? (
             <button
               onClick={handleAbort}
+              title="Abort running sequence and cut throttle"
               style={{
                 backgroundColor: 'var(--color-danger)',
                 color: '#FFFFFF',
@@ -192,18 +197,23 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
               }}
             >
-              ABORT SEQUENCE
+              <StopIcon size={10} color="#FFFFFF" />
+              Abort
             </button>
           ) : (
             <button
               onClick={handleStart}
               disabled={!isHardwareStreaming || isEstop || isStarting}
+              title="Auto-tare channels and start automated throttle sweep"
               style={{
                 backgroundColor: 'var(--brand-blue)',
                 color: '#FFFFFF',
-                border: '1px solid var(--brand-ice)',
+                border: '1px solid var(--input-border)',
                 borderRadius: '0px',
                 padding: '5px 14px',
                 fontSize: '11px',
@@ -216,7 +226,7 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
               }}
             >
               <PlayIcon size={10} color="#FFFFFF" />
-              {isStarting ? 'STARTING...' : 'RUN AUTOMATED SWEEP'}
+              {isStarting ? 'Starting...' : 'Run'}
             </button>
           )}
         </div>
@@ -225,41 +235,42 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
       {/* Custom Sweep Inputs Row */}
       {!isRunning && selectedPresetId === 'custom' && (
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', paddingTop: '6px', borderTop: 'var(--border-subtle)', fontSize: '11px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Start %:</span>
+          <TuneIcon size={12} color="var(--text-secondary)" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }} title="Starting throttle percentage">
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Start %</span>
             <input
               type="number"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              style={{ width: '55px', padding: '2px 4px', fontSize: '11px' }}
+              style={{ width: '52px', padding: '2px 4px', fontSize: '11px' }}
             />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>End %:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }} title="Ending throttle percentage">
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>End %</span>
             <input
               type="number"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              style={{ width: '55px', padding: '2px 4px', fontSize: '11px' }}
+              style={{ width: '52px', padding: '2px 4px', fontSize: '11px' }}
             />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Step %:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }} title="Throttle step increment">
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Step %</span>
             <input
               type="number"
               value={customStep}
               onChange={(e) => setCustomStep(e.target.value)}
-              style={{ width: '55px', padding: '2px 4px', fontSize: '11px' }}
+              style={{ width: '52px', padding: '2px 4px', fontSize: '11px' }}
             />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Dwell (s):</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }} title="Hold duration per step in seconds">
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Dwell (s)</span>
             <input
               type="number"
               step="0.5"
               value={customDwell}
               onChange={(e) => setCustomDwell(e.target.value)}
-              style={{ width: '55px', padding: '2px 4px', fontSize: '11px' }}
+              style={{ width: '52px', padding: '2px 4px', fontSize: '11px' }}
             />
           </div>
         </div>
@@ -269,10 +280,10 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '2px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--text-secondary)' }}>
             <span>
-              Step <strong>{sequenceStatus.current_step}</strong> / {sequenceStatus.total_steps} (Target: <strong>{sequenceStatus.target_throttle_pct}%</strong>)
+              Step <strong>{sequenceStatus.current_step}/{sequenceStatus.total_steps}</strong> · <strong>{sequenceStatus.target_throttle_pct}%</strong>
             </span>
             <span>
-              Dwell Remaining: <strong>{sequenceStatus.dwell_remaining_sec.toFixed(1)}s</strong> ({sequenceStatus.elapsed_sec.toFixed(1)}s elapsed)
+              <strong>{sequenceStatus.dwell_remaining_sec.toFixed(1)}s</strong> left · {sequenceStatus.elapsed_sec.toFixed(1)}s
             </span>
           </div>
           <div style={{ height: '3px', width: '100%', backgroundColor: 'var(--slider-track)', borderRadius: '0px', overflow: 'hidden' }}>
@@ -280,7 +291,7 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
               style={{
                 height: '100%',
                 width: `${progressPct}%`,
-                backgroundColor: 'var(--brand-yellow)',
+                backgroundColor: 'var(--text-accent)',
                 transition: 'width 0.2s ease',
               }}
             />
