@@ -30,6 +30,17 @@ export interface CurrentLimitsResponse {
   soft_limit_active: boolean;
 }
 
+export interface SimConfig {
+  max_rpm: number;
+  max_thrust_g: number;
+  max_torque_g: number;
+  idle_current_a: number;
+  max_current_a: number;
+  battery_v_open_circuit: number;
+  battery_internal_r: number;
+  battery_capacity_mah: number;
+}
+
 export interface StartSessionPayload {
   name: string;
   competition_class: CompetitionClass;

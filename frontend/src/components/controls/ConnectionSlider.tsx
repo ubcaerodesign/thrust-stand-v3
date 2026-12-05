@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { TransportMode } from '../../types/session';
 import { BoltIcon, CrosshairIcon, RefreshIcon, SpinnerIcon, TuneIcon } from '../common/Icons';
+import { loadSavedSimConfig } from './SimConfigModal';
 
 interface ConnectionBarProps {
   isHardwareStreaming: boolean;
@@ -9,6 +10,8 @@ interface ConnectionBarProps {
   onTareAll: () => void;
   onOpenCalibration: () => void;
   onOpenLimits: () => void;
+  onOpenSimConfig: () => void;
+  onDisconnected: () => void;
 }
 
 const STORAGE_KEY_MODE = 'aerothrust_transport_mode';
@@ -20,6 +23,8 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
   onTareAll,
   onOpenCalibration,
   onOpenLimits,
+  onOpenSimConfig,
+  onDisconnected,
 }) => {
   const [mode, setMode] = useState<TransportMode>(() => {
     try {
@@ -104,7 +109,14 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
     try {
       if (isHardwareStreaming) {
         await api.disconnect();
+        onDisconnected();
       } else {
+        if (mode === 'simulator') {
+          const savedSimCfg = loadSavedSimConfig();
+          if (savedSimCfg) {
+            await api.setSimConfig(savedSimCfg).catch(() => {});
+          }
+        }
         await api.connect({
           mode,
           port: (mode === 'serial' || mode === 'legacy_serial') ? port : undefined,
@@ -147,6 +159,31 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
           <option value="serial">USB Serial (STM32)</option>
           <option value="legacy_serial">Legacy Serial (V2)</option>
         </select>
+
+        {mode === 'simulator' && (
+          <button
+            type="button"
+            onClick={onOpenSimConfig}
+            title="Customize simulator motor, thrust & battery parameters"
+            aria-label="Simulator settings"
+            style={{
+              backgroundColor: 'transparent',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--input-border)',
+              borderRadius: '0px',
+              padding: '4px 8px',
+              fontSize: '11px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+            }}
+          >
+            <TuneIcon size={12} color="var(--text-secondary)" />
+            Config
+          </button>
+        )}
 
         {isSerialMode && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

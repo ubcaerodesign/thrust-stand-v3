@@ -4,13 +4,32 @@ interface BatteryGaugeProps {
   maxMah?: number;
   getVoltage: () => number;
   getCurrent: () => number;
+  clearTrigger?: number;
+  isHardwareStreaming?: boolean;
 }
 
-export const BatteryGauge: React.FC<BatteryGaugeProps> = ({ maxMah = 1000, getCurrent }) => {
+export const BatteryGauge: React.FC<BatteryGaugeProps> = ({
+  maxMah = 1000,
+  getCurrent,
+  clearTrigger = 0,
+  isHardwareStreaming = false,
+}) => {
   const mahRef = useRef<number>(0);
   const textRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const lastTimeRef = useRef<number>(performance.now());
+
+  useEffect(() => {
+    mahRef.current = 0;
+    lastTimeRef.current = performance.now();
+    if (textRef.current) {
+      textRef.current.textContent = `0.0 / ${maxMah} mAh (0%)`;
+    }
+    if (barRef.current) {
+      barRef.current.style.width = '0%';
+      barRef.current.style.backgroundColor = 'var(--color-success)';
+    }
+  }, [clearTrigger, maxMah]);
 
   useEffect(() => {
     let animId: number;
@@ -20,7 +39,7 @@ export const BatteryGauge: React.FC<BatteryGaugeProps> = ({ maxMah = 1000, getCu
       lastTimeRef.current = now;
 
       const currentA = getCurrent();
-      if (currentA > 0) {
+      if (isHardwareStreaming && currentA > 0) {
         mahRef.current += currentA * (dt / 3600) * 1000;
       }
 
@@ -41,7 +60,7 @@ export const BatteryGauge: React.FC<BatteryGaugeProps> = ({ maxMah = 1000, getCu
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [maxMah, getCurrent]);
+  }, [maxMah, getCurrent, isHardwareStreaming]);
 
   return (
     <div

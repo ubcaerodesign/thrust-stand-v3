@@ -30,6 +30,17 @@ class CurrentLimitsRequest(BaseModel):
     soft_limit_enabled: bool = Field(True, description="Enable or disable soft throttle scale-back")
 
 
+class SimConfigRequest(BaseModel):
+    max_rpm: float = Field(16500.0, ge=100.0, le=100000.0)
+    max_thrust_g: float = Field(2400.0, ge=10.0, le=50000.0)
+    max_torque_g: float = Field(180.0, ge=0.0, le=10000.0)
+    idle_current_a: float = Field(0.8, ge=0.0, le=50.0)
+    max_current_a: float = Field(38.0, ge=0.5, le=200.0)
+    battery_v_open_circuit: float = Field(16.8, ge=3.0, le=60.0)
+    battery_internal_r: float = Field(0.028, ge=0.0, le=2.0)
+    battery_capacity_mah: float = Field(2200.0, ge=100.0, le=50000.0)
+
+
 @router.get("/ports")
 async def list_serial_ports():
     try:
@@ -104,3 +115,19 @@ async def set_current_limits(req: CurrentLimitsRequest, request: Request):
 
     manager.set_current_limits(req.soft_current_a, req.hard_current_a, req.soft_limit_enabled)
     return {"status": "ok", "limits": manager.get_current_limits()}
+
+
+@router.get("/sim-config")
+async def get_sim_config(request: Request):
+    manager = request.app.state.connection_manager
+    return manager.get_sim_config()
+
+
+@router.post("/sim-config")
+async def set_sim_config(req: SimConfigRequest, request: Request):
+    manager = request.app.state.connection_manager
+    if req.max_current_a < req.idle_current_a:
+        raise HTTPException(status_code=400, detail="Peak current must be greater than or equal to idle current.")
+
+    await manager.set_sim_config(req.model_dump())
+    return {"status": "ok", "config": manager.get_sim_config()}

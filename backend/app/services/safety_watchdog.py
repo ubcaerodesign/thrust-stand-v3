@@ -12,7 +12,7 @@ from app.core.config import (
     CURRENT_SPIKE_TIME_HARD_SEC, CURRENT_SPIKE_TIME_SOFT_SEC,
     DEFAULT_MIN_VOLTAGE_4S
 )
-from app.core.protocol import CMD_HEARTBEAT, CMD_EMERGENCY_STOP, TelemetryData
+from app.core.protocol import CMD_HEARTBEAT, CMD_EMERGENCY_STOP, CMD_SET_THROTTLE, TelemetryData
 
 
 class SafetyWatchdog:
@@ -25,6 +25,9 @@ class SafetyWatchdog:
         self._scale_throttle = scale_throttle_fn
         self._is_running = False
         self._heartbeat_task: Optional[asyncio.Task] = None
+
+        # Active ESC signal protocol (0x01 = D-Shot, 0x00 = PWM)
+        self.protocol_mode = 0x01
 
         # Tripwire and limiter thresholds
         self.hard_current_limit = DEFAULT_MAX_CURRENT_AMPS
@@ -75,12 +78,16 @@ class SafetyWatchdog:
         }
 
     async def trigger_estop(self, reason: str = "Manual E-Stop"):
-        """Instant Emergency Stop."""
+        """
+        Instant Emergency Stop: commands motor output to 0% idle without
+        disconnecting the battery or telemetry link.
+        """
         print(f"[SAFETY ACTION] Emergency Stop Triggered: {reason}")
         self.estop_triggered = True
         self.soft_limit_active = False
-        # Command 0x02 = CMD_EMERGENCY_STOP
-        await self._send_cmd(CMD_EMERGENCY_STOP, 0, 0x01)
+        idle_val = 0 if self.protocol_mode == 0x01 else 1000
+        await self._send_cmd(CMD_SET_THROTTLE, idle_val, self.protocol_mode)
+        await self._send_cmd(CMD_EMERGENCY_STOP, 0, self.protocol_mode)
 
     async def verify_telemetry_safety(self, data: TelemetryData):
         """Tripwire and dual-threshold current verification on every telemetry frame (50Hz)."""
@@ -144,7 +151,7 @@ class SafetyWatchdog:
             try:
                 await asyncio.sleep(HEARTBEAT_INTERVAL_SEC)
                 if not self.estop_triggered:
-                    await self._send_cmd(CMD_HEARTBEAT, 0, 0x01)
+                    await self._send_cmd(CMD_HEARTBEAT, 0, self.protocol_mode)
             except asyncio.CancelledError:
                 break
             except Exception as e:

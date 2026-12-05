@@ -52,6 +52,10 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
         if (currentRef.current) currentRef.current.textContent = `${pkt.current_a.toFixed(2)} A`;
         if (voltageRef.current) voltageRef.current.textContent = `${pkt.voltage_v.toFixed(2)} V`;
         if (powerRef.current) powerRef.current.textContent = `${pkt.power_w.toFixed(1)} W`;
+      } else {
+        if (currentRef.current) currentRef.current.textContent = '0.00 A';
+        if (voltageRef.current) voltageRef.current.textContent = '0.00 V';
+        if (powerRef.current) powerRef.current.textContent = '0.0 W';
       }
       animId = requestAnimationFrame(loop);
     };

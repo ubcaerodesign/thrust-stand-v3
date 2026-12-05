@@ -4,7 +4,7 @@ Coordinates transports, safety watchdogs, throttle scale-back, and live telemetr
 """
 
 import asyncio
-from typing import Optional, Set
+from typing import Optional, Set, Dict, Any
 from fastapi import WebSocket
 from app.hal.base import BaseTransport
 from app.hal.tcp_transport import TcpTransport
@@ -13,7 +13,7 @@ from app.hal.legacy_serial_transport import LegacySerialTransport
 from app.hal.virtual_transport import VirtualTransport
 from app.core.config import SIMULATOR_HOST, SIMULATOR_PORT, DEFAULT_SERIAL_BAUD
 from app.core.protocol import (
-    pack_command, unpack_telemetry, TelemetryData,
+    pack_command, pack_sim_config, unpack_telemetry, TelemetryData,
     CMD_SET_THROTTLE, CMD_TARE_CHANNELS
 )
 from app.services.safety_watchdog import SafetyWatchdog
@@ -37,6 +37,19 @@ class ConnectionManager:
         self.active_throttle_pct: float = 0.0
         self.active_protocol_mode: int = 0x01
         self.soft_limit_ceiling_pct: Optional[float] = None
+        self._is_simulator_connected: bool = False
+
+        # Customizable simulator physics defaults
+        self.sim_config: Dict[str, float] = {
+            "max_rpm": 16500.0,
+            "max_thrust_g": 2400.0,
+            "max_torque_g": 180.0,
+            "idle_current_a": 0.8,
+            "max_current_a": 38.0,
+            "battery_v_open_circuit": 16.8,
+            "battery_internal_r": 0.028,
+            "battery_capacity_mah": 2200.0,
+        }
 
         self._reader_task: Optional[asyncio.Task] = None
         self._is_running = False
@@ -47,7 +60,9 @@ class ConnectionManager:
         tcp_transport = TcpTransport(host, port)
         if await tcp_transport.connect():
             self.transport = tcp_transport
+            self._is_simulator_connected = True
             self._start_services()
+            await self._push_sim_config()
             print(f"[HAL] Connected to External Virtual Stand at {host}:{port}")
             return True
 
@@ -55,7 +70,9 @@ class ConnectionManager:
         v_transport = VirtualTransport()
         if await v_transport.connect():
             self.transport = v_transport
+            self._is_simulator_connected = True
             self._start_services()
+            await self._push_sim_config()
             print("[HAL] Connected to Embedded Virtual Stand Simulator")
             return True
 
@@ -66,6 +83,7 @@ class ConnectionManager:
         transport = SerialTransport(port, baud)
         if await transport.connect():
             self.transport = transport
+            self._is_simulator_connected = False
             self._start_services()
             print(f"[HAL] Connected to Serial Port {port} at {baud} baud")
             return True
@@ -76,6 +94,7 @@ class ConnectionManager:
         transport = LegacySerialTransport(port, baud)
         if await transport.connect():
             self.transport = transport
+            self._is_simulator_connected = False
             self._start_services()
             print(f"[HAL] Connected to Legacy Serial Port {port} at {baud} baud")
             return True
@@ -83,8 +102,10 @@ class ConnectionManager:
 
     async def disconnect(self):
         self._is_running = False
+        self._is_simulator_connected = False
         self.active_throttle_pct = 0.0
         self.soft_limit_ceiling_pct = None
+        self.latest_telemetry = None
 
         # Abort any active automated sequence
         if self.sequence_service.is_running:
@@ -116,6 +137,37 @@ class ConnectionManager:
         self.watchdog.start()
         self._reader_task = asyncio.create_task(self._read_telemetry_loop())
 
+    async def _push_sim_config(self):
+        if not self._is_simulator_connected or not self.transport or not await self.transport.is_connected():
+            return
+        packet = pack_sim_config(
+            max_rpm=self.sim_config["max_rpm"],
+            max_thrust_g=self.sim_config["max_thrust_g"],
+            max_torque_g=self.sim_config["max_torque_g"],
+            idle_current_a=self.sim_config["idle_current_a"],
+            max_current_a=self.sim_config["max_current_a"],
+            battery_v_open_circuit=self.sim_config["battery_v_open_circuit"],
+            battery_internal_r=self.sim_config["battery_internal_r"],
+            battery_capacity_mah=self.sim_config["battery_capacity_mah"],
+        )
+        await self.transport.write_packet(packet)
+
+    def get_sim_config(self) -> Dict[str, Any]:
+        return dict(self.sim_config)
+
+    async def set_sim_config(self, config: Dict[str, float]):
+        self.sim_config = {
+            "max_rpm": float(config["max_rpm"]),
+            "max_thrust_g": float(config["max_thrust_g"]),
+            "max_torque_g": float(config["max_torque_g"]),
+            "idle_current_a": float(config["idle_current_a"]),
+            "max_current_a": float(config["max_current_a"]),
+            "battery_v_open_circuit": float(config["battery_v_open_circuit"]),
+            "battery_internal_r": float(config["battery_internal_r"]),
+            "battery_capacity_mah": float(config["battery_capacity_mah"]),
+        }
+        await self._push_sim_config()
+
     async def send_command(self, cmd: int, value: int = 0, protocol_mode: int = 0x01) -> bool:
         if not self.transport or not await self.transport.is_connected():
             return False
@@ -136,6 +188,8 @@ class ConnectionManager:
 
         self.active_throttle_pct = clamped
         self.active_protocol_mode = protocol_mode
+        if self.watchdog:
+            self.watchdog.protocol_mode = protocol_mode
 
         # If user/sequencer voluntarily dropped below ceiling, update ceiling
         if self.soft_limit_ceiling_pct is not None and clamped < self.soft_limit_ceiling_pct:
@@ -194,6 +248,9 @@ class ConnectionManager:
         # Abort any running automated sequence immediately
         if self.sequence_service.is_running:
             await self.sequence_service.abort_sequence("Emergency Stop triggered")
+
+        self.active_throttle_pct = 0.0
+        self.soft_limit_ceiling_pct = None
 
         if self.watchdog:
             await self.watchdog.trigger_estop("User requested E-Stop")

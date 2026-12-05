@@ -45,7 +45,7 @@ export const SafetyBanner: React.FC<SafetyBannerProps> = ({
         }}
       >
         <EstopIcon size={14} color="#FFFFFF" />
-        E-STOP ENGAGED — Reconnect hardware to reset
+        E-STOP ENGAGED — Motor output cut to 0%. Reconnect to reset
       </div>
     );
   }

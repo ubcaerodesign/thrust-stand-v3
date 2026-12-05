@@ -4,6 +4,7 @@ import {
   TarePayload,
   CurrentLimitsPayload,
   CurrentLimitsResponse,
+  SimConfig,
   StartSessionPayload,
   SessionResponse,
 } from '../types/session';
@@ -53,6 +54,10 @@ export const api = {
   // Current Limiter API
   getCurrentLimits: () => getJson<CurrentLimitsResponse>('/api/control/limits'),
   setCurrentLimits: (payload: CurrentLimitsPayload) => postJson<{ status: string; limits: CurrentLimitsResponse }>('/api/control/limits', payload),
+
+  // Simulator Configuration API
+  getSimConfig: () => getJson<SimConfig>('/api/control/sim-config'),
+  setSimConfig: (payload: SimConfig) => postJson<{ status: string; config: SimConfig }>('/api/control/sim-config', payload),
 
   startSession: (payload: StartSessionPayload) => postJson<SessionResponse>('/api/session/start', payload),
   stopSession: () => postJson<SessionResponse>('/api/session/stop'),

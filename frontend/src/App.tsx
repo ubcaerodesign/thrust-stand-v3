@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTelemetryStream } from './hooks/useTelemetryStream';
 import { useKeyboardEStop } from './hooks/useKeyboardEStop';
 import { api } from './services/api';
@@ -16,12 +16,20 @@ import { SessionRecorder } from './components/controls/SessionRecorder';
 import { SequenceController } from './components/controls/SequenceController';
 import { CalibrationModal } from './components/controls/CalibrationModal';
 import { CurrentLimitsModal } from './components/controls/CurrentLimitsModal';
+import { SimConfigModal } from './components/controls/SimConfigModal';
 import { TelemetryPlot } from './components/plots/TelemetryPlot';
 import { PlotControls, ActivePlotTab, LayoutMode } from './components/plots/PlotControls';
 import { MoonIcon, SunIcon } from './components/common/Icons';
 
 export default function App() {
-  const { isWsConnected, isHardwareStreaming, isEstop, sequenceStatus, latestPacket } = useTelemetryStream();
+  const {
+    isWsConnected,
+    isHardwareStreaming,
+    isEstop,
+    sequenceStatus,
+    latestPacket,
+    resetStreamState,
+  } = useTelemetryStream();
   const { triggerEStop } = useKeyboardEStop();
 
   const [plotTab, setPlotTab] = useState<ActivePlotTab>('thrust_time');
@@ -31,6 +39,17 @@ export default function App() {
   const [isPlotZoomed, setIsPlotZoomed] = useState<boolean>(false);
   const [isCalibrationOpen, setIsCalibrationOpen] = useState<boolean>(false);
   const [isLimitsOpen, setIsLimitsOpen] = useState<boolean>(false);
+  const [isSimConfigOpen, setIsSimConfigOpen] = useState<boolean>(false);
+
+  const wasStreamingRef = useRef<boolean>(false);
+
+  // Auto-clear plot and battery buffers whenever hardware stream disconnects
+  useEffect(() => {
+    if (wasStreamingRef.current && !isHardwareStreaming) {
+      setClearTrigger((prev) => prev + 1);
+    }
+    wasStreamingRef.current = isHardwareStreaming;
+  }, [isHardwareStreaming]);
 
   // Theme State
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -52,6 +71,11 @@ export default function App() {
     } catch (err) {
       alert(`Tare failed: ${(err as Error).message}`);
     }
+  };
+
+  const handleDisconnected = () => {
+    resetStreamState();
+    setClearTrigger((prev) => prev + 1);
   };
 
   const voltage = latestPacket.current?.voltage_v ?? 0;
@@ -154,6 +178,8 @@ export default function App() {
           onTareAll={handleTareAll}
           onOpenCalibration={() => setIsCalibrationOpen(true)}
           onOpenLimits={() => setIsLimitsOpen(true)}
+          onOpenSimConfig={() => setIsSimConfigOpen(true)}
+          onDisconnected={handleDisconnected}
         />
       </div>
 
@@ -247,6 +273,8 @@ export default function App() {
             maxMah={1000}
             getVoltage={() => latestPacket.current?.voltage_v ?? 0}
             getCurrent={() => latestPacket.current?.current_a ?? 0}
+            clearTrigger={clearTrigger}
+            isHardwareStreaming={isHardwareStreaming}
           />
 
           {/* Session Data Logger */}
@@ -367,6 +395,12 @@ export default function App() {
         onClose={() => setIsLimitsOpen(false)}
         getLatestPacket={() => latestPacket.current}
         isHardwareStreaming={isHardwareStreaming}
+      />
+
+      {/* Simulator Physics Configuration Modal */}
+      <SimConfigModal
+        isOpen={isSimConfigOpen}
+        onClose={() => setIsSimConfigOpen(false)}
       />
     </div>
   );

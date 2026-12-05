@@ -10,7 +10,7 @@ export const EStopButton: React.FC<EStopButtonProps> = ({ onTrigger, isEstopActi
   return (
     <button
       onClick={onTrigger}
-      title={isEstopActive ? 'Emergency Stop engaged — reconnect hardware to clear' : 'Emergency Stop (Spacebar or Esc)'}
+      title={isEstopActive ? 'Emergency Stop active — motor output cut; reconnect to clear' : 'Emergency Stop — Cut motor output to 0% (Spacebar or Esc)'}
       style={{
         backgroundColor: isEstopActive ? '#7f1d1d' : 'var(--color-danger)',
         color: '#FFFFFF',

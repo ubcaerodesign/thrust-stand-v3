@@ -35,7 +35,7 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
   }, [isDshotEnabled]);
 
   useEffect(() => {
-    if (isEstop) {
+    if (isEstop || !isHardwareStreaming) {
       setThrottle(0);
       if (throttleTimeoutRef.current) {
         clearTimeout(throttleTimeoutRef.current);
@@ -43,7 +43,7 @@ export const ThrottleSlider: React.FC<ThrottleSliderProps> = ({
       }
       pendingThrottleRef.current = null;
     }
-  }, [isEstop]);
+  }, [isEstop, isHardwareStreaming]);
 
   useEffect(() => {
     return () => {

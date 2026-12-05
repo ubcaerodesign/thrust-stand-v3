@@ -50,6 +50,11 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
         if (ch2Ref.current) ch2Ref.current.textContent = `${pkt.torque_g} g`;
         if (ch3Ref.current) ch3Ref.current.textContent = `${pkt.ch3_g} g`;
         if (ch4Ref.current) ch4Ref.current.textContent = `${pkt.ch4_g} g`;
+      } else {
+        if (ch1Ref.current) ch1Ref.current.textContent = '0 g';
+        if (ch2Ref.current) ch2Ref.current.textContent = '0 g';
+        if (ch3Ref.current) ch3Ref.current.textContent = '0 g';
+        if (ch4Ref.current) ch4Ref.current.textContent = '0 g';
       }
       animId = requestAnimationFrame(loop);
     };

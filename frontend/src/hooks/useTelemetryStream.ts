@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { TelemetryPacket } from '../types/telemetry';
 import { SequenceStatus } from '../types/sequence';
 
@@ -16,6 +16,17 @@ export function useTelemetryStream() {
   const lastPacketTime = useRef<number>(0);
   const lastFlags = useRef<{ estop: boolean; armed: boolean }>({ estop: false, armed: false });
   const lastSeqRunning = useRef<boolean>(false);
+
+  const resetStreamState = useCallback(() => {
+    latestPacket.current = null;
+    lastPacketTime.current = 0;
+    lastFlags.current = { estop: false, armed: false };
+    lastSeqRunning.current = false;
+    setIsHardwareStreaming(false);
+    setIsEstop(false);
+    setIsArmed(false);
+    setSequenceStatus(null);
+  }, []);
 
   useEffect(() => {
     let reconnectTimer: number;
@@ -58,7 +69,7 @@ export function useTelemetryStream() {
 
       ws.onclose = () => {
         setIsWsConnected(false);
-        setIsHardwareStreaming(false);
+        resetStreamState();
         if (!isUnmounted) {
           reconnectTimer = window.setTimeout(connect, 500);
         }
@@ -71,7 +82,13 @@ export function useTelemetryStream() {
 
     const streamWatchdog = window.setInterval(() => {
       const isStreaming = Date.now() - lastPacketTime.current < 800 && lastPacketTime.current > 0;
-      setIsHardwareStreaming(isStreaming);
+      if (isStreaming) {
+        setIsHardwareStreaming(true);
+      } else if (lastPacketTime.current > 0 || latestPacket.current !== null) {
+        resetStreamState();
+      } else {
+        setIsHardwareStreaming(false);
+      }
     }, 400);
 
     return () => {
@@ -80,7 +97,15 @@ export function useTelemetryStream() {
       clearInterval(streamWatchdog);
       if (wsRef.current) wsRef.current.close();
     };
-  }, []);
+  }, [resetStreamState]);
 
-  return { isWsConnected, isHardwareStreaming, isEstop, isArmed, sequenceStatus, latestPacket };
+  return {
+    isWsConnected,
+    isHardwareStreaming,
+    isEstop,
+    isArmed,
+    sequenceStatus,
+    latestPacket,
+    resetStreamState,
+  };
 }

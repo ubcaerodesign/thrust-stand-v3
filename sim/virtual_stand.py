@@ -19,6 +19,7 @@ import sys
 # Protocol constants
 PACKET_ID_TELEMETRY = 0x01
 PACKET_ID_COMMAND = 0x02
+PACKET_ID_SIM_CONFIG = 0x10
 
 CMD_SET_THROTTLE = 0x01
 CMD_EMERGENCY_STOP = 0x02
@@ -120,10 +121,15 @@ class VirtualThrustStand:
         self.throttle_command_pct = 0.0
         self.current_throttle_pct = 0.0
         self.max_rpm = 16500.0
+        self.max_thrust_g = 2400.0
+        self.max_torque_g = 180.0
+        self.idle_current_a = 0.8
+        self.max_current_a = 38.0
 
-        # Battery model (4S LiPo: 16.8V max, 0.025 Ohm internal resistance)
+        # Battery model (4S LiPo default: 16.8V max, 0.028 Ohm internal resistance)
         self.battery_v_open_circuit = 16.8
         self.battery_internal_r = 0.028
+        self.battery_capacity_mah = 2200.0
         self.consumed_mah = 0.0
 
         # Safety & watchdog
@@ -133,6 +139,32 @@ class VirtualThrustStand:
         # Sim clock
         self.start_time = time.time()
         self.last_update_time = time.time()
+
+    def apply_config(
+        self,
+        max_rpm: float,
+        max_thrust_g: float,
+        max_torque_g: float,
+        idle_current_a: float,
+        max_current_a: float,
+        battery_v_open_circuit: float,
+        battery_internal_r: float,
+        battery_capacity_mah: float,
+    ):
+        self.max_rpm = max(100.0, max_rpm)
+        self.max_thrust_g = max(10.0, max_thrust_g)
+        self.max_torque_g = max(0.0, max_torque_g)
+        self.idle_current_a = max(0.0, idle_current_a)
+        self.max_current_a = max(self.idle_current_a, max_current_a)
+        self.battery_v_open_circuit = max(3.0, battery_v_open_circuit)
+        self.battery_internal_r = max(0.0, battery_internal_r)
+        self.battery_capacity_mah = max(100.0, battery_capacity_mah)
+        print(
+            f"[SIM CONFIG] RPM={self.max_rpm:.0f}, Thrust={self.max_thrust_g:.0f}g, "
+            f"Current={self.idle_current_a:.1f}-{self.max_current_a:.1f}A, "
+            f"Batt={self.battery_v_open_circuit:.1f}V/{self.battery_capacity_mah:.0f}mAh",
+            flush=True,
+        )
 
     def update_physics(self):
         """Advances physical based on elapsed time."""
@@ -156,23 +188,24 @@ class VirtualThrustStand:
             current_rpm += random.gauss(0, 15)
         current_rpm = max(0.0, current_rpm)
 
-        base_thrust = (rpm_ratio ** 2) * 2400.0
+        base_thrust = (rpm_ratio ** 2) * self.max_thrust_g
         thrust_noise = random.gauss(0, 3.0) if current_rpm > 100 else random.gauss(0, 0.4)
         raw_thrust = base_thrust + thrust_noise
-        raw_torque = (rpm_ratio ** 2) * 180.0 + random.gauss(0, 0.8)
+        raw_torque = (rpm_ratio ** 2) * self.max_torque_g + random.gauss(0, 0.8)
 
         raw_ch3 = random.gauss(0, 1.2)
         raw_ch4 = random.gauss(0, 1.2)
 
         # Electrical load
-        base_current = 0.8 + (rpm_ratio ** 2.2) * 37.2 + random.gauss(0, 0.15)
+        dynamic_current = max(0.0, self.max_current_a - self.idle_current_a)
+        base_current = self.idle_current_a + (rpm_ratio ** 2.2) * dynamic_current + random.gauss(0, 0.15)
         bus_current = max(0.0, base_current)
         self.consumed_mah += (bus_current * (dt / 3600.0)) * 1000.0 # Accumulate consumed capacity
 
         # Voltage sag
-        discharge_sag = (self.consumed_mah / 2200.0) * 1.5
+        discharge_sag = (self.consumed_mah / max(1.0, self.battery_capacity_mah)) * 1.5
         bus_voltage = self.battery_v_open_circuit - (bus_current * self.battery_internal_r) - discharge_sag
-        bus_voltage = max(10.0, bus_voltage)
+        bus_voltage = max(max(3.0, self.battery_v_open_circuit * 0.5), bus_voltage)
 
         # Store outputs for packet serialization
         self.telemetry = {
@@ -311,6 +344,9 @@ def run_simulator(host: str = "127.0.0.1", port: int = 8765):
             last_telemetry_time = time.time()
             stand.armed = False
             stand.estop = False
+            stand.throttle_command_pct = 0.0
+            stand.current_throttle_pct = 0.0
+            stand.consumed_mah = 0.0
             stand.last_heartbeat_time = time.time()
 
             while True:
@@ -342,6 +378,12 @@ def run_simulator(host: str = "127.0.0.1", port: int = 8765):
                                         stand.handle_command(cmd, val, mode)
                                     else:
                                         print("[ERROR] Corrupted command packet: CRC mismatch.", flush=True)
+                                elif len(decoded) == 35 and decoded[0] == PACKET_ID_SIM_CONFIG:
+                                    pkt_id, *vals, rx_crc = struct.unpack("<B 8f H", decoded)
+                                    if compute_crc16(decoded[:33]) == rx_crc:
+                                        stand.apply_config(*vals)
+                                    else:
+                                        print("[ERROR] Corrupted sim config packet: CRC mismatch.", flush=True)
                             except ValueError as e:
                                 print(f"[ERROR] COBS decode failed: {e}", flush=True)
 

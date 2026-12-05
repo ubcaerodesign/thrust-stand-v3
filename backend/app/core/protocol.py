@@ -10,6 +10,7 @@ from typing import Optional, Tuple
 # Protocol Identifiers
 PACKET_ID_TELEMETRY = 0x01
 PACKET_ID_COMMAND = 0x02
+PACKET_ID_SIM_CONFIG = 0x10
 
 # Command Enumerations
 CMD_SET_THROTTLE = 0x01
@@ -167,3 +168,45 @@ def pack_command(cmd: int, value: int = 0, protocol_mode: int = 0x01) -> bytes:
     crc = compute_crc16(payload)
     framed = cobs_encode(payload + struct.pack("<H", crc)) + b"\x00"
     return framed
+
+
+def pack_sim_config(
+    max_rpm: float,
+    max_thrust_g: float,
+    max_torque_g: float,
+    idle_current_a: float,
+    max_current_a: float,
+    battery_v_open_circuit: float,
+    battery_internal_r: float,
+    battery_capacity_mah: float,
+) -> bytes:
+    """
+    Packs simulator physics parameters (35-byte payload + CRC16) with COBS framing.
+    Sent strictly to simulator transports.
+    """
+    payload = struct.pack(
+        "<B 8f",
+        PACKET_ID_SIM_CONFIG,
+        max_rpm,
+        max_thrust_g,
+        max_torque_g,
+        idle_current_a,
+        max_current_a,
+        battery_v_open_circuit,
+        battery_internal_r,
+        battery_capacity_mah,
+    )
+    crc = compute_crc16(payload)
+    return cobs_encode(payload + struct.pack("<H", crc)) + b"\x00"
+
+
+def unpack_sim_config(payload: bytes) -> Optional[Tuple[float, ...]]:
+    """Unpacks and verifies a 35-byte simulator configuration payload."""
+    if len(payload) != 35:
+        return None
+    pkt_id, *vals, rx_crc = struct.unpack("<B 8f H", payload)
+    if pkt_id != PACKET_ID_SIM_CONFIG:
+        return None
+    if compute_crc16(payload[:33]) != rx_crc:
+        return None
+    return tuple(vals)
