@@ -36,6 +36,40 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify Version Consistency
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("frontend/package.json", "utf8")).version;
+            const tauri = JSON.parse(fs.readFileSync("frontend/src-tauri/tauri.conf.json", "utf8")).package.version;
+            const cargoMatch = fs.readFileSync("frontend/src-tauri/Cargo.toml", "utf8").match(/^version\s*=\s*"([^"]+)"/m);
+            const cargo = cargoMatch ? cargoMatch[1] : null;
+
+            console.log(`Versions -> package.json: ${pkg}, tauri.conf.json: ${tauri}, Cargo.toml: ${cargo}`);
+
+            if (!pkg || pkg !== tauri || pkg !== cargo) {
+              console.error("ERROR: Version mismatch across package.json, tauri.conf.json, and Cargo.toml.");
+              process.exit(1);
+            }
+
+            if (process.env.REF_TYPE === "tag") {
+              const tagVer = (process.env.REF_NAME || "").replace(/^v/, "");
+              if (tagVer !== pkg) {
+                console.error(`ERROR: Git tag (${process.env.REF_NAME}) does not match app version (${pkg}).`);
+                process.exit(1);
+              }
+            }
+          '
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -57,11 +91,6 @@ jobs:
           mkdir -p frontend/src-tauri/binaries
           cp ${{ matrix.output_binary_src }} frontend/src-tauri/binaries/${{ matrix.backend_binary }}
           chmod +x frontend/src-tauri/binaries/*
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
