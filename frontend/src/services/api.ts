@@ -10,7 +10,7 @@ import {
 } from '../types/session';
 import { SequencePreset, SequenceStatus } from '../types/sequence';
 
-const BASE_URL = 'http://127.0.0.1:8000';
+const BASE_URL = 'http://127.0.0.1:8010';
 
 async function postJson<T>(endpoint: string, body?: unknown): Promise<T> {
   const response = await fetch(`${BASE_URL}${endpoint}`, {

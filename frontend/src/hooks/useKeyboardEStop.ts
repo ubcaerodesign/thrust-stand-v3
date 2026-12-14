@@ -4,7 +4,7 @@ export function useKeyboardEStop() {
   const triggerEStop = useCallback(async () => {
     try {
       console.warn("EMERGENCY STOP TRIGGERED VIA KEYBOARD");
-      await fetch('http://127.0.0.1:8000/api/control/estop', {
+      await fetch('http://127.0.0.1:8010/api/control/estop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });

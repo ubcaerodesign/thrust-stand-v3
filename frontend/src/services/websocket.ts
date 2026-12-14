@@ -7,7 +7,7 @@ export class TelemetrySocketClient {
   private ws: WebSocket | null = null;
   private onDataCb: TelemetryCallback | null = null;
 
-  constructor(url: string = 'ws://127.0.0.1:8000/ws/telemetry') {
+  constructor(url: string = 'ws://127.0.0.1:8010/ws/telemetry') {
     this.url = url;
   }
 

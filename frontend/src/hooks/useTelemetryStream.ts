@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { TelemetryPacket } from '../types/telemetry';
 import { SequenceStatus } from '../types/sequence';
 
-const WS_URL = 'ws://127.0.0.1:8000/ws/telemetry';
+const WS_URL = 'ws://127.0.0.1:8010/ws/telemetry';
 
 export function useTelemetryStream() {
   const [isWsConnected, setIsWsConnected] = useState<boolean>(false);
