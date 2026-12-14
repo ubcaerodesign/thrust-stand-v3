@@ -42,7 +42,7 @@ flowchart TD
     end
 
     subgraph Dispatch ["Client Dispatch Layer"]
-        WS["WebSocket Broadcaster<br/>ws://127.0.0.1:8000/ws/telemetry"]:::client
+        WS["WebSocket Broadcaster<br/>ws://127.0.0.1:8010/ws/telemetry"]:::client
         REST["REST API Routers<br/>/api/control &amp; /api/session"]:::client
         UI["Tauri / React Frontend &amp; Scripts"]:::client
     end
@@ -138,7 +138,7 @@ Physical safety is enforced through multiple redundant mechanisms:
 
 ## 4. API Reference
 
-Interactive OpenAPI (Swagger) documentation is available at **`http://127.0.0.1:8000/docs`**.
+Interactive OpenAPI (Swagger) documentation is available at **`http://127.0.0.1:8010/docs`**.
 
 ### Hardware & Throttle Control (`/api/control`)
 * **`POST /api/control/connect`**: Connect to hardware or simulator.
@@ -180,7 +180,7 @@ Interactive OpenAPI (Swagger) documentation is available at **`http://127.0.0.1:
 * **`GET /api/session/{run_id}/export`**: Download the exported CSV file directly.
 
 ### Live Telemetry WebSocket (`/ws/telemetry`)
-* **Endpoint:** `ws://127.0.0.1:8000/ws/telemetry`
+* **Endpoint:** `ws://127.0.0.1:8010/ws/telemetry`
 * **Rate:** Broadcasts JSON payloads at $50\text{ Hz}$ to all connected clients:
   ```json
   {
@@ -233,7 +233,7 @@ python sim/virtual_stand.py
 ```bash
 python backend/run.py
 ```
-The backend will launch at `http://127.0.0.1:8000` with hot-reload enabled.
+The backend will launch at `http://127.0.0.1:8010` with hot-reload enabled.
 
 ---
 
@@ -243,23 +243,23 @@ You can verify the entire control and logging pipeline using standard `curl` com
 
 ```bash
 # 1. Connect to virtual simulator
-curl -X POST http://127.0.0.1:8000/api/control/connect \
+curl -X POST http://127.0.0.1:8010/api/control/connect \
      -H "Content-Type: application/json" \
      -d '{"mode": "simulator"}'
 
 # 2. Start recorded session
-curl -X POST http://127.0.0.1:8000/api/session/start \
+curl -X POST http://127.0.0.1:8010/api/session/start \
      -H "Content-Type: application/json" \
      -d '{"name":"Baseline_Test","competition_class":"MCR","motor_model":"TestMotor","propeller_model":"10x4.7","battery_config":"3S"}'
 
 # 3. Command 25% throttle (D-Shot)
-curl -X POST http://127.0.0.1:8000/api/control/throttle \
+curl -X POST http://127.0.0.1:8010/api/control/throttle \
      -H "Content-Type: application/json" \
      -d '{"throttle_pct": 25.0, "mode": "dshot"}'
 
 # 4. Wait 3 seconds, then stop session (automatically exports CSV)
 sleep 3
-curl -X POST http://127.0.0.1:8000/api/session/stop
+curl -X POST http://127.0.0.1:8010/api/session/stop
 ```
 
 Verify that a newly populated file appears under `exports/run_<run_id>.csv` containing valid force and electrical data.
