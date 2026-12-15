@@ -28,6 +28,17 @@ fn kill_backend(state: &BackendProcess) {
 
 fn main() {
     tauri::Builder::default()
+        // Only one instance of the thrust stand app may run at a time. This plugin must be
+        // registered first: it stops a second launch before the stale-backend cleanup in
+        // `setup` below (which kills every aerothrust-backend process) can run.
+        // The callback runs in the FIRST instance when a second one is launched.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            if let Some(window) = app.get_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
         .manage(BackendProcess(Mutex::new(None)))
         .setup(|app| {
             // Clean up any stale backend processes before spawning a new instance
