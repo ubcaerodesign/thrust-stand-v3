@@ -107,7 +107,7 @@ h1, h2, h3, h4, h5, h6 {
   background-color: var(--bg-surface);
   border: var(--border-subtle);
   border-radius: 0px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
   padding: 12px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -147,4 +147,330 @@ input, select, textarea {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--brand-blue);
+}
+:root, [data-theme='dark'] {
+  --grid-line: rgba(148, 163, 184, .19);
+  --thrust: #ffbe6a;
+  --rpm: #64ccff;
+  --torque: #c6a3ff;
+  --current: #ff9094;
+  --voltage: #53dfb4;
+  --selection: #164975;
+}
+[data-theme='light'] {
+  --grid-line: rgba(0, 53, 101, .16);
+  --thrust: #984500;
+  --rpm: #00679c;
+  --torque: #7035b7;
+  --current: #b12336;
+  --voltage: #007357;
+  --selection: #003565;
+}
+
+.plot-panel { container-type: inline-size; }
+.plot-tools, .plot-tools [role=group], .plot-tools button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.plot-tools {
+  gap: 6px 14px;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font: 700 12px var(--font-body);
+}
+.plot-tools [role=group] { gap: 2px; }
+.plot-tools span { margin-right: 6px; }
+.plot-tools [role=group]:last-child { margin-left: auto; }
+.plot-tools button {
+  min-height: 30px;
+  padding: 5px 9px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.plot-tools button:enabled:hover {
+  border-color: var(--input-border);
+}
+.plot-tools button[aria-pressed=false]:hover {
+  color: var(--text-primary);
+}
+.plot-tools button[aria-pressed=true],
+.plot-tools [role=group]:last-child button:first-child:enabled {
+  background: var(--selection);
+  color: white;
+}
+.plot-tools button:disabled { opacity: .65; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--rpm);
+  outline-offset: 1px;
+}
+
+.motor-readings, .electrical-readings, .battery-usage {
+  background: var(--bg-surface);
+  border: var(--border-subtle);
+  color: var(--text-secondary);
+  font: 600 13px/1.25 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.instrument {
+  display: grid;
+  grid-template-columns: 1fr auto 31px;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 12px;
+}
+.instrument + .instrument { border-top: var(--border-subtle); }
+.instrument strong {
+  color: var(--text-primary);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.instrument strong.unavailable { color: var(--text-secondary); font-size: 21px; }
+.instrument[data-signal=Thrust] { --signal: var(--thrust); }
+.instrument[data-signal=Torque] { --signal: var(--torque); }
+.instrument[data-signal=RPM] { --signal: var(--rpm); }
+.instrument[data-signal=Current] { --signal: var(--current); }
+.instrument[data-signal=Voltage] { --signal: var(--voltage); }
+.instrument > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin: 0 7px 3px 0;
+  background: var(--signal, transparent);
+}
+.electrical-readings .instrument { padding-block: 7px; }
+.electrical-readings strong { font-size: 21px; }
+.motor-details, .motor-details > div, .battery-usage > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.motor-details {
+  background: var(--bg-surface-elevated);
+  padding: 7px 12px;
+  border-top: var(--border-subtle);
+}
+.motor-details select { font: inherit; padding: 3px; }
+.motor-details select:disabled { color: var(--text-secondary); }
+.motor-details span:first-child { font-size: 11px; letter-spacing: .04em; }
+.motor-details .active { color: var(--voltage); }
+.motor-details span:last-child, .battery-usage span:last-child { color: var(--text-primary); }
+.battery-usage { padding: 11px 12px; }
+.capacity-track { background: var(--slider-track); height: 6px; margin-top: 9px; }
+.capacity-track > div { height: 100%; width: 0; transition: width .1s linear; }
+@media (max-height: 740px) {
+  .instrument { padding-block: 7px; }
+  .electrical-readings .instrument { padding-block: 5px; }
+}
+
+.plot-legend {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 28px;
+  padding: 0 12px;
+  font: 700 12px var(--font-body);
+  pointer-events: none;
+}
+.plot-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 3px;
+  margin: 0 6px 3px 0;
+  background: currentColor;
+}
+.plot-tools small {
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font: 400 12px var(--font-body);
+}
+@container (max-width: 860px) {
+  .plot-tools small { display: none; }
+}
+
+.throttle-panel {
+  container-type: inline-size;
+  padding: 9px 14px;
+}
+.throttle-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 70px auto auto;
+  align-items: center;
+  gap: 10px;
+  font: 700 12px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.throttle-label {
+  display: grid;
+  gap: 3px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+.throttle-label span { font-size: 10px; letter-spacing: normal; color: var(--text-primary); }
+.throttle-label .current-cap { color: var(--color-warning); }
+.throttle-row input {
+  width: 100%;
+  margin: 0;
+  height: 26px;
+  accent-color: var(--text-accent);
+}
+.throttle-row output {
+  font: 600 19px 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.throttle-row input:disabled + output { color: var(--text-secondary); }
+.throttle-shortcuts, .throttle-shortcuts [role=group] {
+  display: flex;
+  gap: 2px;
+}
+.throttle-shortcuts { gap: 10px; }
+.throttle-row button, .throttle-row select {
+  height: 29px;
+  padding: 0 7px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  font: inherit;
+  letter-spacing: normal;
+  border-radius: 3px;
+}
+.throttle-row button { min-width: 40px; }
+.throttle-row > button { border-color: var(--text-secondary); }
+.throttle-row :enabled { cursor: pointer; }
+.throttle-row button:enabled:hover { background: var(--selection); color: white; }
+.throttle-row :disabled { cursor: not-allowed; color: var(--text-secondary); }
+@container (max-width: 740px) {
+  .throttle-row { grid-template-columns: auto auto minmax(0, 1fr) 86px; gap: 6px 10px; }
+  .throttle-shortcuts { grid-column: 1 / 4; }
+}
+
+/* Keep the header controls legible on the navy surface in either theme. */
+.stand-header, .stand-brand, .stand-controls, .stand-source,
+.serial-port, .stand-tools, .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stand-header {
+  flex: none;
+  min-height: var(--header-height);
+  padding: 8px 14px;
+  background: var(--header-bg);
+  color: #f1f5f9;
+  border-bottom: 1px solid #94a3b833;
+  white-space: nowrap;
+  gap: 12px;
+}
+.stand-brand {
+  flex: none;
+  gap: 14px;
+  padding-right: 10px;
+}
+.stand-brand img { height: 30px; }
+.stand-brand h2 {
+  border-left: 1px solid #94a3b850;
+  padding-left: 14px;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.stand-controls {
+  flex: 1;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.stand-controls :is(button, input, select), .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 9px;
+  font: 700 12px var(--font-body);
+  letter-spacing: normal;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #e2e8f0;
+  background: transparent;
+  cursor: pointer;
+}
+.stand-controls :is(select, input), .stand-controls .disconnect-source {
+  border-color: #94a3b85c;
+  background: #ffffff0a;
+}
+.stand-controls select { color-scheme: dark; }
+.stand-controls option { background: #11273b; color: #f8fafc; }
+.stand-controls input { cursor: text; }
+.serial-port :is(select, input) { width: 100px; }
+.stand-controls .connect-source { background: #a8dcff; color: #09203a; }
+.stand-controls :disabled { opacity: .5; cursor: not-allowed; }
+.stand-controls :is(select, input):disabled { opacity: 1; color: #cbd5e1; }
+.stand-controls button:enabled:hover, .theme-toggle:hover {
+  background: #ffffff1c;
+  border-color: #94a3b866;
+  color: white;
+}
+.stand-controls .connect-source:enabled:hover { background: #cceaff; color: #09203a; }
+.stand-header :focus-visible { outline-color: #90d7ff; }
+.stand-source [role=status] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 7px;
+  text-transform: uppercase;
+  font: 700 11px var(--font-body);
+  letter-spacing: .6px;
+}
+.stand-source [role=status]::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stream-live { color: #65e4ad; }
+.stream-offline { color: #ffa8a8; }
+.header-actions {
+  gap: 12px;
+  padding-left: 10px;
+  border-left: 1px solid #94a3b845;
+}
+@media (min-width: 1260px) {
+  .stand-brand { min-width: clamp(270px, 23vw, 318px); }
+}
+@media (max-width: 1360px) {
+  .stand-brand:has(+ .stand-controls .serial-port) { min-width: 0; }
+  .stand-controls:has(.serial-port) button { padding-inline: 6px; }
+  .serial-port :is(select, input) { width: 82px; }
+}
+@media (max-width: 1220px) {
+  .stand-header, .header-actions { gap: 8px; }
+  .stand-brand h2 { display: none; }
+  .stand-brand { padding-right: 0; }
+  .stand-tools { gap: 0; }
+  .stand-controls button { padding-inline: 6px; }
+}
+@media (max-width: 980px) {
+  .stand-header { display: grid; grid-template-columns: 1fr auto; }
+  .stand-brand h2 { display: block; }
+  .stand-controls { grid-column: 1 / -1; grid-row: 2; }
+  .stand-source { flex-wrap: wrap; }
 }

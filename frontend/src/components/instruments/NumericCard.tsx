@@ -1,3 +1,4 @@
+import { formatReading } from './formatReading';
 import React, { useEffect, useRef } from 'react';
 
 interface NumericCardProps {
@@ -20,7 +21,7 @@ export const NumericCard: React.FC<NumericCardProps> = ({ title, unit, tooltip, 
       let displayValue = '---';
 
       if (typeof rawValue === 'number' && !isNaN(rawValue)) {
-        displayValue = rawValue.toFixed(precision);
+        displayValue = formatReading(rawValue, precision);
       } else if (typeof rawValue === 'string') {
         displayValue = rawValue;
       }
@@ -38,27 +39,10 @@ export const NumericCard: React.FC<NumericCardProps> = ({ title, unit, tooltip, 
   }, [getValue, precision]);
 
   return (
-    <div className="glass-panel" title={tooltip} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px' }}>
-      <span style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
-        {title}
-      </span>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-        <span
-          ref={valueRef}
-          style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: '26px',
-            fontWeight: 700,
-            color: 'var(--text-primary)',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          ---
-        </span>
-        <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>
-          {unit}
-        </span>
-      </div>
+    <div className="instrument" data-signal={title} title={tooltip}>
+      <span>{title}</span>
+      <strong ref={valueRef}>---</strong>
+      <span>{unit}</span>
     </div>
   );
 };

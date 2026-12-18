@@ -98,64 +98,31 @@ export default function App() {
         overflow: 'hidden',
       }}
     >
-      {/* Brand Header */}
-      <header
-        style={{
-          height: 'var(--header-height)',
-          backgroundColor: 'var(--header-bg)',
-          borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 16px',
-          flexShrink: 0,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <img
-            src={new URL('./assets/logo_white_horizontal.svg', import.meta.url).href}
-            alt="UBC AeroDesign"
-            style={{ height: '30px', maxWidth: '140px', objectFit: 'contain' }}
-          />
-          <div style={{ height: '18px', width: '1px', backgroundColor: 'rgba(148, 163, 184, 0.25)' }} />
-          <h2 style={{ fontSize: '15px', letterSpacing: '1.2px', color: '#F8FAFC' }}>AEROTHRUST V3</h2>
+      <header className="stand-header">
+        <div className="stand-brand">
+          <img src={new URL('./assets/logo_white_horizontal.svg', import.meta.url).href} alt="UBC AeroDesign" />
+          <h2>AeroThrust V3</h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* Theme Toggle */}
+        <ConnectionBar
+          isHardwareStreaming={isHardwareStreaming}
+          isWsConnected={isWsConnected}
+          onTareAll={handleTareAll}
+          onOpenCalibration={() => setIsCalibrationOpen(true)}
+          onOpenLimits={() => setIsLimitsOpen(true)}
+          onOpenSimConfig={() => setIsSimConfigOpen(true)}
+          onDisconnected={handleDisconnected}
+        />
+
+        <div className="header-actions">
           <button
+            className="theme-toggle"
             onClick={toggleTheme}
-            style={{
-              backgroundColor: 'transparent',
-              color: '#CBD5E1',
-              border: '1px solid rgba(148, 163, 184, 0.28)',
-              padding: '6px 8px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {theme === 'dark' ? <SunIcon size={14} color="#E2E8F0" /> : <MoonIcon size={14} color="#CBD5E1" />}
+            {theme === 'dark' ? <SunIcon size={16} color="currentColor" /> : <MoonIcon size={16} color="currentColor" />}
           </button>
-
-          <div
-            title={isHardwareStreaming ? 'Telemetry stream active (50 Hz)' : 'Hardware disconnected'}
-            style={{
-              padding: '4px 10px',
-              fontSize: '10px',
-              fontWeight: 700,
-              letterSpacing: '0.6px',
-              backgroundColor: isHardwareStreaming ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-              color: isHardwareStreaming ? 'var(--color-success)' : 'var(--color-danger)',
-              border: isHardwareStreaming ? '1px solid rgba(34, 197, 94, 0.45)' : '1px solid rgba(239, 68, 68, 0.45)',
-            }}
-          >
-            {isHardwareStreaming ? 'LIVE' : 'OFFLINE'}
-          </div>
-
           <EStopButton onTrigger={triggerEStop} isEstopActive={isEstop} />
         </div>
       </header>
@@ -169,19 +136,6 @@ export default function App() {
         isSoftLimitActive={isSoftLimitActive}
         softCurrentLimit={softCurrentLimit}
       />
-
-      {/* Hardware Transport Toolbar */}
-      <div style={{ padding: '6px 14px 0 14px', flexShrink: 0 }}>
-        <ConnectionBar
-          isHardwareStreaming={isHardwareStreaming}
-          isWsConnected={isWsConnected}
-          onTareAll={handleTareAll}
-          onOpenCalibration={() => setIsCalibrationOpen(true)}
-          onOpenLimits={() => setIsLimitsOpen(true)}
-          onOpenSimConfig={() => setIsSimConfigOpen(true)}
-          onDisconnected={handleDisconnected}
-        />
-      </div>
 
       {/* Main Two-Column Layout */}
       <main
@@ -198,7 +152,7 @@ export default function App() {
         {/* Left Column: Primary Telemetry Cluster + Session Recorder + Dynamic Version */}
         <section
           style={{
-            width: '270px',
+            width: 'clamp(270px, 23vw, 318px)',
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
@@ -207,30 +161,29 @@ export default function App() {
             paddingRight: '2px',
           }}
         >
-          {/* Force & Torque Cards */}
-          <NumericCard
-            title="Thrust"
-            unit="g"
-            tooltip="Static axial thrust (Load Cell 1)"
-            getValue={() => latestPacket.current?.thrust_g ?? 0}
-            precision={0}
-          />
-
-          <EscTelemetryCard
-            getRPM={() => latestPacket.current?.rpm ?? 0}
-            isDshotEnabled={isDshotEnabled}
-          />
-
-          <NumericCard
-            title="Torque"
-            unit="g"
-            tooltip="Motor reaction torque (Load Cell 2)"
-            getValue={() => latestPacket.current?.torque_g ?? 0}
-            precision={0}
-          />
+          <div className="motor-readings">
+            <NumericCard
+              title="Thrust"
+              unit="g"
+              tooltip="Static axial thrust (Load Cell 1)"
+              getValue={() => latestPacket.current?.thrust_g ?? 0}
+              precision={0}
+            />
+            <NumericCard
+              title="Torque"
+              unit="g"
+              tooltip="Motor reaction torque (Load Cell 2)"
+              getValue={() => latestPacket.current?.torque_g ?? 0}
+              precision={0}
+            />
+            <EscTelemetryCard
+              getRPM={() => latestPacket.current?.rpm ?? 0}
+              isDshotEnabled={isDshotEnabled}
+            />
+          </div>
 
           {/* Electrical Measurement Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+          <div className="electrical-readings">
             <NumericCard
               title="Voltage"
               unit="V"
@@ -245,9 +198,6 @@ export default function App() {
               getValue={() => latestPacket.current?.current_a ?? 0}
               precision={2}
             />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <NumericCard
               title="Power"
               unit="W"
@@ -318,7 +268,7 @@ export default function App() {
         >
           {/* Real-time Telemetry Plots */}
           <div
-            className="glass-panel"
+            className="glass-panel plot-panel"
             style={{
               flex: 1,
               display: 'flex',

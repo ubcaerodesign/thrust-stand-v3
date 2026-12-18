@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { SequencePreset, SequenceStatus } from '../../types/sequence';
-import { BoltIcon, PlayIcon, StopIcon, TuneIcon } from '../common/Icons';
+import { PlayIcon, StopIcon, TuneIcon } from '../common/Icons';
 
 interface SequenceControllerProps {
   isHardwareStreaming: boolean;
@@ -9,6 +9,13 @@ interface SequenceControllerProps {
   sequenceStatus: SequenceStatus | null;
   isDshotEnabled?: boolean;
 }
+
+const profiles: Record<string, { specs: string; path: string }> = {
+  stepped_sweep_10_100: { specs: '10–100% · +10% every 2 s', path: 'M2 17h6v-5h6V7h6V2h6' },
+  fine_sweep_5_100: { specs: '5–100% · +5% every 1.5 s', path: 'M2 17h4v-3h4v-3h4V8h4V5h4V2h4' },
+  endurance_hold_70: { specs: '35% for 3 s, 70% for 60 s', path: 'M2 17v-6h6V4h18' },
+  quick_validation: { specs: '10% for 1 s, 25% for 1 s, 50% for 1.5 s', path: 'M2 17h7v-5h7V3h10' },
+};
 
 const DEFAULT_PRESETS: SequencePreset[] = [
   {
@@ -136,6 +143,9 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
     }
   };
 
+  const profile = profiles[isRunning ? sequenceStatus?.preset_id ?? '' : selectedPresetId];
+  const selected = presets.find(p => p.id === selectedPresetId);
+
   const progressPct = isRunning && sequenceStatus && sequenceStatus.total_steps > 0
     ? (sequenceStatus.current_step / sequenceStatus.total_steps) * 100
     : 0;
@@ -151,34 +161,39 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
             Sequence
           </span>
 
+          {profile ? (
+            <svg width="26" height="18" viewBox="0 0 28 20" fill="none" stroke="var(--rpm)" strokeWidth="2" aria-hidden="true">
+              <path d={profile.path} />
+            </svg>
+          ) : <TuneIcon size={16} color="var(--text-secondary)" />}
           {isRunning ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--text-accent)' }}>
-              <BoltIcon size={12} color="var(--text-accent)" />
-              {sequenceStatus?.preset_name}
+              {profile?.specs ?? sequenceStatus?.preset_name}
             </span>
           ) : (
             <select
               value={selectedPresetId}
               onChange={(e) => setSelectedPresetId(e.target.value)}
               disabled={isRunning}
-              title="Select automated sweep recipe or custom parameters"
+              aria-label="Sequence preset"
+              title={selected?.description ?? "Custom sequence settings"}
               style={{
                 backgroundColor: 'var(--input-bg)',
                 color: 'var(--input-text)',
                 border: '1px solid var(--input-border)',
                 borderRadius: '0px',
                 padding: '4px 8px',
-                fontSize: '11px',
+                fontSize: '12px',
                 fontFamily: 'var(--font-body)',
                 cursor: isRunning ? 'not-allowed' : 'pointer',
               }}
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.total_duration_sec}s)
+                  {profiles[p.id]?.specs ?? p.name} ({p.total_duration_sec} s)
                 </option>
               ))}
-              <option value="custom">Custom Sweep...</option>
+              <option value="custom">Custom…</option>
             </select>
           )}
         </div>

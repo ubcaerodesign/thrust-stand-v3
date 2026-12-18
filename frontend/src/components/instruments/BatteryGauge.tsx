@@ -63,22 +63,13 @@ export const BatteryGauge: React.FC<BatteryGaugeProps> = ({
   }, [maxMah, getCurrent, isHardwareStreaming]);
 
   return (
-    <div
-      className="glass-panel"
-      title="Estimated cumulative capacity consumed"
-      style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px' }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700 }}>
-          Battery
-        </span>
-        <span ref={textRef} style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-          0.0 / {maxMah} mAh (0%)
-        </span>
+    <div className="battery-usage" title="Estimated cumulative capacity consumed">
+      <div>
+        <span>Battery used</span>
+        <span ref={textRef}>0.0 / {maxMah} mAh (0%)</span>
       </div>
-
-      <div style={{ height: '6px', width: '100%', backgroundColor: 'var(--bg-base)', borderRadius: '3px', overflow: 'hidden' }}>
-        <div ref={barRef} style={{ height: '100%', width: '0%', backgroundColor: 'var(--color-success)', transition: 'width 0.1s linear' }} />
+      <div className="capacity-track">
+        <div ref={barRef} />
       </div>
     </div>
   );

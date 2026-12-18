@@ -1,3 +1,4 @@
+import { formatReading } from '../instruments/formatReading';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { ActivePlotTab, LayoutMode } from './PlotControls';
 import { TelemetryPacket } from '../../types/telemetry';
@@ -97,12 +98,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
 
   if (layoutMode === 'split') {
     const rightTab: ActivePlotTab = activeTab === 'thrust_time' ? 'torque_time' : activeTab;
-    const rightTitle =
-      rightTab === 'torque_time'
-        ? 'Torque'
-        : rightTab === 'electrical_time'
-        ? 'Voltage & Current'
-        : 'Thrust vs. Throttle';
 
     return (
       <div
@@ -120,7 +115,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="split-left"
           tab="thrust_time"
-          title="Thrust & RPM"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -130,7 +124,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="split-right"
           tab={rightTab}
-          title={rightTitle}
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -160,7 +153,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-thrust"
           tab="thrust_time"
-          title="Thrust & RPM"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -172,7 +164,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-torque"
           tab="torque_time"
-          title="Torque"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -184,7 +175,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-electrical"
           tab="electrical_time"
-          title="Voltage & Current"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -196,7 +186,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
         <CanvasPane
           paneId="grid-throttle"
           tab="thrust_throttle"
-          title="Thrust vs. Throttle"
           theme={theme}
           bufferRef={bufferRef}
           clearTrigger={clearTrigger}
@@ -211,7 +200,6 @@ export const TelemetryPlot: React.FC<TelemetryPlotProps> = ({
 interface CanvasPaneProps {
   paneId: string;
   tab: ActivePlotTab;
-  title?: string;
   theme: 'dark' | 'light';
   bufferRef: React.MutableRefObject<PlotSample[]>;
   clearTrigger: number;
@@ -222,7 +210,6 @@ interface CanvasPaneProps {
 const CanvasPane: React.FC<CanvasPaneProps> = ({
   paneId,
   tab,
-  title,
   theme,
   bufferRef,
   clearTrigger,
@@ -231,6 +218,7 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sizeRef = useRef({ width: 0, height: 0 });
 
   // When true, the viewport continuously follows the live telemetry stream.
   // When false (after zooming or panning), the viewport locks to [frozenStartSeq, frozenEndSeq]
@@ -277,8 +265,10 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         if (width > 0 && height > 0) {
-          canvas.width = Math.floor(width);
-          canvas.height = Math.floor(height);
+          sizeRef.current = { width, height };
+          canvas.width = Math.round(width * window.devicePixelRatio);
+          canvas.height = Math.round(height * window.devicePixelRatio);
+          canvas.getContext('2d')?.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
         }
       }
     });
@@ -412,6 +402,19 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
   useEffect(() => {
     let animId: number;
 
+    const style = getComputedStyle(canvasRef.current!);
+    const colors = {
+      thrustLine: style.getPropertyValue('--thrust'),
+      rpmLine: style.getPropertyValue('--rpm'),
+      torqueLine: style.getPropertyValue('--torque'),
+      currentLine: style.getPropertyValue('--current'),
+      voltageLine: style.getPropertyValue('--voltage'),
+      textPlaceholder: theme === 'light' ? '#334155' : '#94a3b8',
+      plotBg: theme === 'light' ? '#fff' : '#050a10',
+      bgGrid: style.getPropertyValue('--grid-line'),
+      zeroBaseline: theme === 'light' ? '#64748b' : '#718399',
+    };
+
     const drawLoop = () => {
       const canvas = canvasRef.current;
       if (canvas && canvas.width > 0 && canvas.height > 0) {
@@ -445,7 +448,8 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
             }
           }
 
-          drawPlot(ctx, canvas.width, canvas.height, displayData, tab, theme, title);
+          const { width, height } = sizeRef.current;
+          drawPlot(ctx, width, height, displayData, tab, colors);
         }
       }
       animId = requestAnimationFrame(drawLoop);
@@ -453,7 +457,7 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
 
     animId = requestAnimationFrame(drawLoop);
     return () => cancelAnimationFrame(animId);
-  }, [tab, title, theme, bufferRef]);
+  }, [tab, theme, bufferRef]);
 
   return (
     <div
@@ -475,6 +479,7 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
       }}
     >
       <canvas
+        aria-label={legends[tab].map(([, label]) => label).join(', ')}
         ref={canvasRef}
         style={{
           position: 'absolute',
@@ -484,10 +489,15 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
           height: '100%',
           display: 'block',
           borderRadius: '0px',
-          backgroundColor: theme === 'light' ? '#FFFFFF' : '#050a10',
+          backgroundColor: 'var(--plot-bg)',
           transition: 'background-color 0.2s ease',
         }}
       />
+      <div className="plot-legend">
+        {legends[tab].map(([signal, label]) => (
+          <span key={signal} style={{ color: 'var(--' + signal + ')' }}>{label}</span>
+        ))}
+      </div>
       {isPannedOrZoomed && (
         <button
           onClick={(e) => {
@@ -496,7 +506,7 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
           }}
           style={{
             position: 'absolute',
-            bottom: '8px',
+            top: '3px',
             right: '8px',
             backgroundColor: 'var(--brand-blue)',
             color: '#FFFFFF',
@@ -521,45 +531,49 @@ const CanvasPane: React.FC<CanvasPaneProps> = ({
   );
 };
 
+const legends = {
+  thrust_time: [['thrust', 'Thrust (g)'], ['rpm', 'Motor speed (RPM)']],
+  torque_time: [['torque', 'Torque (g)']],
+  electrical_time: [['current', 'Current (A)'], ['voltage', 'Voltage (V)']],
+  thrust_throttle: [['thrust', 'Thrust curve (g)']],
+};
+
 function drawPlot(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   slicedData: PlotSample[],
   tab: ActivePlotTab,
-  theme: 'dark' | 'light',
-  customTitle?: string
+  colors: Record<string, string>
 ) {
   ctx.clearRect(0, 0, width, height);
-
-  const isLight = theme === 'light';
-
-  const colors = {
-    bgGrid: isLight ? 'rgba(0, 53, 101, 0.12)' : 'rgba(148, 163, 184, 0.08)',
-    textTitle: isLight ? '#0f172a' : '#94a3b8',
-    textPlaceholder: isLight ? '#334155' : 'rgba(148, 163, 184, 0.75)',
-    thrustLine: isLight ? '#b45309' : '#F8FAFC',
-    rpmLine: isLight ? '#0284c7' : '#38bdf8',
-    torqueLine: isLight ? '#7c3aed' : '#c084fc',
-    currentLine: isLight ? '#dc2626' : '#f87171',
-    voltageLine: isLight ? '#16a34a' : '#4ade80',
-    zeroBaseline: isLight ? 'rgba(15, 23, 42, 0.4)' : 'rgba(148, 163, 184, 0.3)',
-  };
-
   const padLeft = 52;
   const padRight = 56;
-  const padTop = customTitle ? 20 : 14;
-  const padBottom = 20;
+  const padTop = 35;
+  const padBottom = 24;
   const plotW = Math.max(10, width - padLeft - padRight);
   const plotH = Math.max(10, height - padTop - padBottom);
-  const gridIntervals = plotH < 90 ? 2 : 4;
+  const gridIntervals = plotH < 60 ? 1 : plotH < 120 ? 2 : 4;
 
-  if (customTitle) {
-    ctx.fillStyle = colors.textTitle;
-    ctx.font = '700 11px "Titillium Web", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(customTitle, padLeft, 13);
+  // Label actual samples, since packet timing can vary across a window.
+  const columns = Math.max(1, Math.floor(plotW / 90));
+  ctx.font = '11px Lato, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = colors.textPlaceholder;
+  ctx.strokeStyle = colors.bgGrid;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= columns; i++) {
+    const x = padLeft + (i / columns) * plotW;
+    ctx.moveTo(x, padTop);
+    ctx.lineTo(x, padTop + plotH);
+    if (slicedData.length >= 2) {
+      const sample = slicedData[Math.round((i / columns) * (slicedData.length - 1))];
+      const label = tab === 'thrust_throttle' ? '#' + (sample.seq + 1) : sample.time.toFixed(2) + ' s';
+      ctx.fillText(label, x, height - 7);
+    }
   }
+  ctx.stroke();
 
   // Grid background
   ctx.strokeStyle = colors.bgGrid;
@@ -576,10 +590,13 @@ function drawPlot(
     ctx.fillStyle = colors.textPlaceholder;
     ctx.font = '700 12px Lato, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Awaiting telemetry...', width / 2, height / 2);
+    const center = padTop + plotH / 2;
+    ctx.clearRect(width / 2 - 78, center - 12, 156, 24);
+    ctx.fillText('Waiting for telemetry', width / 2, center + 4);
     return;
   }
 
+  const latest = slicedData[slicedData.length - 1];
   if (tab === 'thrust_time') {
     const rawMinThrust = Math.min(...slicedData.map((d) => d.thrust));
     const rawMaxThrust = Math.max(...slicedData.map((d) => d.thrust));
@@ -596,8 +613,8 @@ function drawPlot(
     drawLineSeries(ctx, slicedData, (d) => d.thrust, minThrust, maxThrust, padLeft, padTop, plotW, plotH, colors.thrustLine);
     drawLineSeries(ctx, slicedData, (d) => d.rpm, 0, maxRPM, padLeft, padTop, plotW, plotH, colors.rpmLine);
 
-    drawAxisScale(ctx, minThrust, maxThrust, padLeft - 6, padTop, plotH, gridIntervals, 0, 'g', colors.thrustLine, 'right', zeroY);
-    drawAxisScale(ctx, 0, maxRPM, width - padRight + 6, padTop, plotH, gridIntervals, 0, 'RPM', colors.rpmLine, 'left');
+    drawAxisScale(ctx, minThrust, maxThrust, padLeft - 6, padTop, plotH, gridIntervals, 0, colors.thrustLine, 'right', latest.thrust, colors.plotBg, zeroY);
+    drawAxisScale(ctx, 0, maxRPM, width - padRight + 6, padTop, plotH, gridIntervals, 0, colors.rpmLine, 'left', latest.rpm, colors.plotBg);
 
   } else if (tab === 'torque_time') {
     const rawMinTorque = Math.min(...slicedData.map((d) => d.torque));
@@ -613,7 +630,7 @@ function drawPlot(
 
     drawLineSeries(ctx, slicedData, (d) => d.torque, minTorque, maxTorque, padLeft, padTop, plotW, plotH, colors.torqueLine);
 
-    drawAxisScale(ctx, minTorque, maxTorque, padLeft - 6, padTop, plotH, gridIntervals, 0, 'g', colors.torqueLine, 'right', zeroY);
+    drawAxisScale(ctx, minTorque, maxTorque, padLeft - 6, padTop, plotH, gridIntervals, 0, colors.torqueLine, 'right', latest.torque, colors.plotBg, zeroY);
 
   } else if (tab === 'electrical_time') {
     const rawMinCurrent = Math.min(...slicedData.map((d) => d.current));
@@ -635,8 +652,8 @@ function drawPlot(
     drawLineSeries(ctx, slicedData, (d) => d.current, minCurrent, maxCurrent, padLeft, padTop, plotW, plotH, colors.currentLine);
     drawLineSeries(ctx, slicedData, (d) => d.voltage, minVolts, maxVolts, padLeft, padTop, plotW, plotH, colors.voltageLine);
 
-    drawAxisScale(ctx, minCurrent, maxCurrent, padLeft - 6, padTop, plotH, gridIntervals, 1, 'A', colors.currentLine, 'right', zeroY);
-    drawAxisScale(ctx, minVolts, maxVolts, width - padRight + 6, padTop, plotH, gridIntervals, 1, 'V', colors.voltageLine, 'left');
+    drawAxisScale(ctx, minCurrent, maxCurrent, padLeft - 6, padTop, plotH, gridIntervals, 1, colors.currentLine, 'right', latest.current, colors.plotBg, zeroY);
+    drawAxisScale(ctx, minVolts, maxVolts, width - padRight + 6, padTop, plotH, gridIntervals, 1, colors.voltageLine, 'left', latest.voltage, colors.plotBg);
 
   } else if (tab === 'thrust_throttle') {
     const rawMinThrust = Math.min(...slicedData.map((d) => d.thrust));
@@ -660,7 +677,7 @@ function drawPlot(
       ctx.fill();
     });
 
-    drawAxisScale(ctx, minThrust, maxThrust, padLeft - 6, padTop, plotH, gridIntervals, 0, 'g', colors.thrustLine, 'right', zeroY);
+    drawAxisScale(ctx, minThrust, maxThrust, padLeft - 6, padTop, plotH, gridIntervals, 0, colors.thrustLine, 'right', latest.thrust, colors.plotBg, zeroY);
   }
 }
 
@@ -713,11 +730,14 @@ function drawAxisScale(
   plotH: number,
   gridIntervals: number,
   precision: number,
-  unit: string,
   color: string,
-  align: CanvasTextAlign,
+  align: 'left' | 'right',
+  latest: number,
+  plotBg: string,
   zeroY: number | null = null
 ) {
+  const fraction = Math.max(0, Math.min(1, (latest - minVal) / (maxVal - minVal)));
+  const markerY = padTop + plotH * (1 - fraction);
   const showZeroLabel =
     zeroY !== null &&
     Math.abs(zeroY - padTop) >= 12 &&
@@ -725,17 +745,39 @@ function drawAxisScale(
 
   for (let i = 0; i <= gridIntervals; i++) {
     const y = padTop + (plotH / gridIntervals) * i;
+    if (Math.abs(y - markerY) < 16) continue;
     if (i > 0 && i < gridIntervals && showZeroLabel && zeroY !== null && Math.abs(y - zeroY) < 12) {
       continue;
     }
     const val = maxVal - ((maxVal - minVal) / gridIntervals) * i;
     const displayVal = Math.abs(val) < 1e-9 ? 0 : val;
-    drawAxisLabel(ctx, `${displayVal.toFixed(precision)} ${unit}`, x, y, color, align);
+    drawAxisLabel(ctx, formatReading(displayVal, precision), x, y, color, align);
   }
 
-  if (showZeroLabel && zeroY !== null) {
-    drawAxisLabel(ctx, `${(0).toFixed(precision)} ${unit}`, x, zeroY, color, align);
+  if (showZeroLabel && zeroY !== null && Math.abs(zeroY - markerY) >= 16) {
+    drawAxisLabel(ctx, `${(0).toFixed(precision)}`, x, zeroY, color, align);
   }
+  if (!Number.isFinite(markerY)) return;
+
+  // Point the readout at its scale and leave the trace unobstructed.
+  const direction = align === 'right' ? -1 : 1;
+  ctx.save();
+  ctx.translate(x, markerY);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-6 * direction, 0);
+  ctx.lineTo(0, -9);
+  ctx.lineTo(44 * direction, -9);
+  ctx.lineTo(44 * direction, 9);
+  ctx.lineTo(0, 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = plotBg;
+  ctx.font = '600 13px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(formatReading(latest, precision === 1 ? 2 : 0), 22 * direction, 0, 40);
+  ctx.restore();
 }
 
 function drawAxisLabel(
@@ -747,7 +789,7 @@ function drawAxisLabel(
   align: CanvasTextAlign
 ) {
   ctx.fillStyle = color;
-  ctx.font = '700 10px Lato, sans-serif';
+  ctx.font = '600 12px Segoe UI, sans-serif';
   ctx.textAlign = align;
   ctx.fillText(text, x, y + 3);
 }
