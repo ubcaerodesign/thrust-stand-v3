@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <title>AeroThrust V3 · UBC AeroDesign</title>
+  <defs>
+    <linearGradient id="tile" x2=".42" y2="1">
+      <stop stop-color="#155884"/><stop offset=".55" stop-color="#003665"/><stop offset="1" stop-color="#001b3a"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".44"/><stop offset="1" stop-color="#ff9954" stop-opacity=".48"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="53" fill="url(#tile)"/>
+  <rect x="6" y="6" width="244" height="244" rx="51" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <g fill="none" stroke="#ff9c47" stroke-width="10" stroke-linecap="round">
+    <path transform="rotate(0 128 128)" d="M184 51A95 95 0 0 1 218 158"/>
+    <path transform="rotate(120 128 128)" d="M184 51A95 95 0 0 1 218 158"/>
+    <path transform="rotate(240 128 128)" d="M184 51A95 95 0 0 1 218 158"/>
+  </g>
+  <g fill="#fff">
+    <path transform="rotate(0 128 128)" d="M116 102C114 86 115 51 133 30Q138 24 151 28C165 32 172 40 171 49C170 64 153 78 142 103Q129 96 116 102Z"/>
+    <path transform="rotate(120 128 128)" d="M116 102C114 86 115 51 133 30Q138 24 151 28C165 32 172 40 171 49C170 64 153 78 142 103Q129 96 116 102Z"/>
+    <path transform="rotate(240 128 128)" d="M116 102C114 86 115 51 133 30Q138 24 151 28C165 32 172 40 171 49C170 64 153 78 142 103Q129 96 116 102Z"/>
+  </g>
+  <circle cx="128" cy="128" r="22" fill="#ff9c47"/>
+  <circle cx="128" cy="128" r="9" fill="#fff"/>
+</svg>
+
