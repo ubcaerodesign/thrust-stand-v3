@@ -1,5 +1,16 @@
+<p align="center">
+  <img src="../frontend/src-tauri/icons/128x128.png" alt="" width="112" height="112">
+</p>
 
-# AeroThrust — Backend Telemetry & Control Core
+<h1 align="center">AeroThrust</h1>
+
+<p align="center"><strong>Backend Telemetry &amp; Control Core</strong></p>
+
+<p align="center">
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python" alt="Python 3.10+"></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi" alt="FastAPI 0.110+"></a>
+  <a href="https://www.sqlite.org/"><img src="https://img.shields.io/badge/SQLite-3-044a64?logo=sqlite" alt="SQLite 3"></a>
+</p>
 
 The **AeroThrust Backend** is an asynchronous daemon built with **FastAPI** and **Python 3.10+ AsyncIO**. It serves as the real-time communications bridge, safety watchdog, and data persistence engine for UBC AeroDesign’s next-generation propulsion test stand and wind tunnel instrumentation rig.
 

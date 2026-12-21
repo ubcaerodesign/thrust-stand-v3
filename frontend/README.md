@@ -1,4 +1,16 @@
-# AeroThrust — Ground Station Frontend
+<p align="center">
+  <img src="../frontend/src-tauri/icons/128x128.png" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">AeroThrust</h1>
+
+<p align="center"><strong>Ground Station Frontend</strong></p>
+
+<p align="center">
+  <a href="https://v1.tauri.app/"><img src="https://img.shields.io/badge/Tauri-v1-blue?logo=tauri" alt="Tauri v1"></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-61dafb?logo=react" alt="React 18"></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript" alt="TypeScript 5"></a>
+</p>
 
 The **AeroThrust Frontend** is a real-time, desktop-native ground station interface built using **Tauri**, **React 18**, and **TypeScript**. It visualizes 50 Hz telemetry streams, enforces fail-safe motor interlocks, and logs test sessions for UBC AeroDesign’s propulsion test rig.
 

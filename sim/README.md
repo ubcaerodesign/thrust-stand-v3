@@ -1,4 +1,16 @@
-# Virtual Thrust Stand Hardware Simulator & Test Harness
+<p align="center">
+  <img src="../frontend/src-tauri/icons/128x128.png" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">AeroThrust</h1>
+
+<p align="center"><strong>Virtual Thrust Stand Hardware Simulator &amp; Test Harness</strong></p>
+
+<p align="center">
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python" alt="Python 3.10+"></a>
+  <a href="https://docs.python.org/3/library/socket.html"><img src="https://img.shields.io/badge/Transport-TCP-0078d4" alt="Transport TCP"></a>
+  <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32-32-bit-arm-cortex-mcus.html"><img src="https://img.shields.io/badge/Target-STM32-03234b?logo=stmicroelectronics" alt="Simulator target STM32"></a>
+</p>
 
 This directory contains the software emulation tools for **AeroThrust**. These tools allow developers to build, test, and validate the backend telemetry ingestion and frontend visualization layers **completely offline without physical microcontroller hardware**.
 

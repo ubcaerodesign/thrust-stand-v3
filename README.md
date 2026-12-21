@@ -1,4 +1,14 @@
-# AeroThrust
+<p align="center">
+  <img src="frontend/src-tauri/icons/128x128.png" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">AeroThrust</h1>
+
+<p align="center">
+  <a href="https://v1.tauri.app/"><img src="https://img.shields.io/badge/Tauri-v1-blue?logo=tauri" alt="Tauri v1"></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-61dafb?logo=react" alt="React 18"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python" alt="Python 3.10+"></a>
+</p>
 
 Ground station software for the UBC AeroDesign electric propulsion test stand.
 
