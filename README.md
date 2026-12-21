@@ -1,12 +1,18 @@
-# AeroThrust V3
+# AeroThrust
 
 Ground station software for the UBC AeroDesign electric propulsion test stand.
 
-AeroThrust V3 replaces the old PyQt5 test stand app. It shows live thrust, current, and voltage data, runs automated throttle sweeps, lets you calibrate each of the 4 strain gauge channels, and saves every test to a local database that can be exported as a CSV file.
+AeroThrust replaces the old PyQt5 test stand app. It shows live thrust, current, and voltage data, runs automated throttle sweeps, lets you calibrate each of the 4 strain gauge channels, and saves every test to a local database that can be exported as a CSV file.
 
 It is built with Tauri, React, TypeScript, and FastAPI.
 
 ---
+
+## In-app updates
+
+Open AeroLauncher once and sign in, then install AeroThrust through it. Later launches from a shortcut check for updates in the background. **Remind me later** waits until the next launch. **Update & restart** downloads the release and restarts AeroThrust after the stand is disconnected and recording has stopped.
+
+The app keeps using the existing session and export folder on upgrades. New installations store data in the AeroThrust folder in your home directory.
 
 ## Download and Install (for Operators)
 
@@ -16,8 +22,8 @@ You do not need Python, Node, or Rust installed to run the app.
 
 1. Go to the [Releases page](https://github.com/ubcaerodesign/thrust-stand-v3/releases).
 2. Under the latest version, download the file for your computer:
-   * **Windows:** `AeroThrust V3_1.0.x_x64-setup.exe`
-   * **Mac:** `AeroThrust V3_1.0.x_aarch64.dmg`
+   * **Windows:** `AeroThrust_1.0.x_x64-setup.exe`
+   * **Mac:** `AeroThrust_1.0.x_aarch64.dmg`
 
 ### 2. Install on Windows
 
@@ -25,22 +31,22 @@ You do not need Python, Node, or Rust installed to run the app.
 2. Windows may show a warning screen saying it "protected your PC" because the app is not from a well-known publisher. The app is safe, and you can get past this:
    1. Click **More info**.
    2. Click **Run anyway**.
-3. Follow the installer steps, then open **AeroThrust V3** from the Start menu.
+3. Follow the installer steps, then open **AeroThrust** from the Start menu.
 
 If your browser blocks the download itself (for example, "not commonly downloaded"), open the browser's downloads list, click the three dots next to the file, and choose **Keep**.
 
 ### 3. Install on Mac
 
-1. Open the `.dmg` file and drag **AeroThrust V3** into your **Applications** folder.
+1. Open the `.dmg` file and drag **AeroThrust** into your **Applications** folder.
 2. Open Terminal (press `Cmd + Space`, type "Terminal", press Enter).
 3. Paste this command and press Enter:
 
    ```bash
-   xattr -cr "/Applications/AeroThrust V3.app"
+   xattr -cr "/Applications/AeroThrust.app"
    ```
 
    This removes the "downloaded from the internet" flag that makes macOS block the app. It will not print anything if it works.
-4. Open **AeroThrust V3** from Applications.
+4. Open **AeroThrust** from Applications.
 
 If macOS still says the app can't be opened, go to **System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to the AeroThrust message.
 

@@ -6,6 +6,7 @@ import { DownloadIcon, RecordDot, StopIcon } from '../common/Icons';
 
 interface SessionRecorderProps {
   isHardwareStreaming: boolean;
+  onSessionBusy: (busy: boolean) => void;
 }
 
 function extractFilename(contentDisposition: string | null, fallback: string): string {
@@ -89,13 +90,27 @@ async function saveCsvWithDialog(exportUrl: string, fallbackName: string): Promi
   URL.revokeObjectURL(blobUrl);
 }
 
-export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStreaming }) => {
+export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStreaming, onSessionBusy }) => {
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [lastExportUrl, setLastExportUrl] = useState<string | null>(null);
   const [lastExportFilename, setLastExportFilename] = useState<string>('aerothrust_session.csv');
+
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    onSessionBusy(isModalOpen || isRecording || saving);
+  }, [isModalOpen, isRecording, saving, onSessionBusy]);
+
+  async function saveCsv(url: string, filename: string) {
+    setSaving(true);
+    try {
+      await saveCsvWithDialog(url, filename);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const [form, setForm] = useState<StartSessionPayload>({
     name: '',
@@ -145,7 +160,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
         setLastExportFilename(fallbackName);
 
         try {
-          await saveCsvWithDialog(exportUrl, fallbackName);
+          await saveCsv(exportUrl, fallbackName);
         } catch (saveErr) {
           alert(`Session stopped, but could not save CSV automatically: ${(saveErr as Error).message}`);
         }
@@ -242,7 +257,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
           <button
             type="button"
             onClick={() => {
-              saveCsvWithDialog(lastExportUrl, lastExportFilename).catch((err) => {
+              saveCsv(lastExportUrl, lastExportFilename).catch((err) => {
                 alert(`Could not export CSV: ${(err as Error).message}`);
               });
             }}

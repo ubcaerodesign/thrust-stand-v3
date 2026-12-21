@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Central Hardware Connection Manager
+AeroThrust - Central Hardware Connection Manager
 Coordinates transports, safety watchdogs, throttle scale-back, and live telemetry streaming.
 """
 

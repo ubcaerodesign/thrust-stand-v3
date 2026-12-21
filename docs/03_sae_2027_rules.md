@@ -1,6 +1,6 @@
 # 03 — 2027 SAE Aero Design Rules Alignment
 
-The 2027 SAE Aero Design rules introduce fundamental changes to electric propulsion requirements. This document outlines how AeroThrust V3 directly supports UBC AeroDesign’s **Micro Class (MCR)** and **Advanced Class (ADV)** teams.
+The 2027 SAE Aero Design rules introduce fundamental changes to electric propulsion requirements. This document outlines how AeroThrust directly supports UBC AeroDesign’s **Micro Class (MCR)** and **Advanced Class (ADV)** teams.
 
 ---
 

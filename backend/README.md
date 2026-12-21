@@ -1,7 +1,7 @@
 
-# AeroThrust V3 — Backend Telemetry & Control Core
+# AeroThrust — Backend Telemetry & Control Core
 
-The **AeroThrust V3 Backend** is an asynchronous daemon built with **FastAPI** and **Python 3.10+ AsyncIO**. It serves as the real-time communications bridge, safety watchdog, and data persistence engine for UBC AeroDesign’s next-generation propulsion test stand and wind tunnel instrumentation rig.
+The **AeroThrust Backend** is an asynchronous daemon built with **FastAPI** and **Python 3.10+ AsyncIO**. It serves as the real-time communications bridge, safety watchdog, and data persistence engine for UBC AeroDesign’s next-generation propulsion test stand and wind tunnel instrumentation rig.
 
 ---
 

@@ -12,6 +12,7 @@ interface ConnectionBarProps {
   onOpenLimits: () => void;
   onOpenSimConfig: () => void;
   onDisconnected: () => void;
+  onConnectionBusy: (busy: boolean) => void;
 }
 
 const STORAGE_KEY_MODE = 'aerothrust_transport_mode';
@@ -25,6 +26,7 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
   onOpenLimits,
   onOpenSimConfig,
   onDisconnected,
+  onConnectionBusy,
 }) => {
   const [mode, setMode] = useState<TransportMode>(() => {
     try {
@@ -105,6 +107,7 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
   };
 
   const handleToggleConnect = async () => {
+    onConnectionBusy(true);
     setIsLoading(true);
     try {
       if (isHardwareStreaming) {
@@ -132,6 +135,7 @@ export const ConnectionBar: React.FC<ConnectionBarProps> = ({
       }
     } finally {
       setIsLoading(false);
+      onConnectionBusy(false);
     }
   };
 

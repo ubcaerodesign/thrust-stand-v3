@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Server Launcher Script
+AeroThrust - Server Launcher Script
 """
 
 import multiprocessing

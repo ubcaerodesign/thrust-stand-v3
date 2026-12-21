@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Safety Watchdog & Dual-Threshold Current Limiter Service
+AeroThrust - Safety Watchdog & Dual-Threshold Current Limiter Service
 Enforces soft scale-back and hard cutoff protections across V2 and V3 hardware.
 """
 

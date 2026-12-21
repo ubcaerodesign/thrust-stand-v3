@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Real-Time Telemetry WebSocket
+AeroThrust - Real-Time Telemetry WebSocket
 """
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Request

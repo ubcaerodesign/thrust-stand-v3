@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Test Session Management & Export Router
+AeroThrust - Test Session Management & Export Router
 """
 
 from fastapi import APIRouter, HTTPException, Request

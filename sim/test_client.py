@@ -1,6 +1,6 @@
 """
 
-AeroThrust V3 - Virtual Stand Test Verification Client
+AeroThrust - Virtual Stand Test Verification Client
 
 Connects to the virtual stand over TCP, performs COBS decoding and CRC verification,
 prints live telemetry, and sends cyclic heartbeats and sample throttle sweeps.

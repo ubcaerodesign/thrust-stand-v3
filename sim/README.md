@@ -1,6 +1,6 @@
 # Virtual Thrust Stand Hardware Simulator & Test Harness
 
-This directory contains the software emulation tools for **AeroThrust V3**. These tools allow developers to build, test, and validate the backend telemetry ingestion and frontend visualization layers **completely offline without physical microcontroller hardware**.
+This directory contains the software emulation tools for **AeroThrust**. These tools allow developers to build, test, and validate the backend telemetry ingestion and frontend visualization layers **completely offline without physical microcontroller hardware**.
 
 ---
 
@@ -36,7 +36,7 @@ python sim/virtual_stand.py
 *Expected Output:*
 ```text
 ======================================================================
- AeroThrust V3 - Virtual Stand Hardware Simulator
+ AeroThrust - Virtual Stand Hardware Simulator
  Listening on TCP Socket -> 127.0.0.1:8765
  Press Ctrl+C to terminate.
 ======================================================================

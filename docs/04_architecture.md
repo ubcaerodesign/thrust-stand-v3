@@ -1,6 +1,6 @@
 # 04 — System Architecture & Implementation
 
-AeroThrust V3 uses a decoupled, event-driven desktop architecture designed for high-rate telemetry, safety watchdogs, and future ground station unification.
+AeroThrust uses a decoupled, event-driven desktop architecture designed for high-rate telemetry, safety watchdogs, and future ground station unification.
 
 ---
 

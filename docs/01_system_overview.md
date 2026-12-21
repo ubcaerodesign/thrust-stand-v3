@@ -1,7 +1,7 @@
 # 01 — System Overview & Test Rig Architecture
 
 ## 1. System Definition & Purpose
-AeroThrust V3 is the ground control software for UBC AeroDesign's next-generation **Thrust Stand and Wind Tunnel Controller**. 
+AeroThrust is the ground control software for UBC AeroDesign's next-generation **Thrust Stand and Wind Tunnel Controller**.
 
 The hardware controller is designed around an **STM32 32-bit ARM microcontroller** and serves a dual role across the aerodynamics, propulsion, and flight mechanics sub-teams:
 1. **Propulsion Thrust Stand Mode:** Characterizes electric motors, Electronic Speed Controllers (ESCs), and propellers under static bench loading.

@@ -1,0 +1,63 @@
+.app-update {
+  box-sizing: border-box;
+  width: min(460px, 92vw);
+  max-height: 90vh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.app-update::backdrop { background: rgb(3 10 20 / 68%); }
+.app-update h2 { margin: 0; font: 700 21px 'Titillium Web', sans-serif; }
+.app-update h3 { margin: 0 0 6px; font-size: 15px; }
+.app-update p { margin: 0; font-size: 14px; line-height: 1.5; }
+.app-update .update-versions {
+  margin-top: 6px;
+  font-family: ui-monospace, monospace;
+  color: var(--text-secondary);
+}
+
+.app-update strong { color: var(--text-accent); }
+.app-update section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--input-border);
+}
+
+.app-update .update-notes {
+  max-height: 30vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.app-update [role="status"] { margin-top: 18px; color: var(--text-secondary); }
+.app-update [role="alert"] { margin-top: 8px; color: var(--color-danger); }
+.app-update footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.app-update button {
+  padding: 9px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  color: inherit;
+  background: var(--bg-surface-elevated);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-update .update-primary { background: #186598; color: white; border-color: transparent; }
+.app-update button:hover:enabled { border-color: var(--text-accent); }
+.app-update button:disabled { cursor: wait; opacity: .75; }

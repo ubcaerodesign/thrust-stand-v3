@@ -1,6 +1,6 @@
-# AeroThrust V3 — Ground Station Frontend
+# AeroThrust — Ground Station Frontend
 
-The **AeroThrust V3 Frontend** is a real-time, desktop-native ground station interface built using **Tauri**, **React 18**, and **TypeScript**. It visualizes 50 Hz telemetry streams, enforces fail-safe motor interlocks, and logs test sessions for UBC AeroDesign’s propulsion test rig.
+The **AeroThrust Frontend** is a real-time, desktop-native ground station interface built using **Tauri**, **React 18**, and **TypeScript**. It visualizes 50 Hz telemetry streams, enforces fail-safe motor interlocks, and logs test sessions for UBC AeroDesign’s propulsion test rig.
 
 ---
 

@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Local SQLite WAL Storage Service
+AeroThrust - Local SQLite WAL Storage Service
 """
 
 import sqlite3

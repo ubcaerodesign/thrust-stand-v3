@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Backend Configuration & Safety Limits
+AeroThrust - Backend Configuration & Safety Limits
 """
 
 import sys
@@ -8,12 +8,14 @@ from pathlib import Path
 
 # Paths: Use a user-writable directory when frozen (PyInstaller), or project root in dev
 if getattr(sys, "frozen", False):
-    user_base = Path.home() / "AeroThrust_V3"
+    # Keep existing sessions and exports in place for upgrades.
+    legacy = Path.home() / "AeroThrust_V3"
+    user_base = legacy if legacy.is_dir() else Path.home() / "AeroThrust"
     try:
         user_base.mkdir(parents=True, exist_ok=True)
         BASE_DIR = user_base
     except Exception:
-        BASE_DIR = Path(tempfile.gettempdir()) / "AeroThrust_V3"
+        BASE_DIR = Path(tempfile.gettempdir()) / user_base.name
 else:
     # Resolve 4 levels up from backend/app/core/config.py -> Project Root
     BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent

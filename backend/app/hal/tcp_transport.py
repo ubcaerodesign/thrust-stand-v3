@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - TCP Socket Transport (For Virtual Simulator)
+AeroThrust - TCP Socket Transport (For Virtual Simulator)
 """
 
 import asyncio

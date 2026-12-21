@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Motor Control & Hardware Routing Endpoints
+AeroThrust - Motor Control & Hardware Routing Endpoints
 """
 
 import serial.tools.list_ports

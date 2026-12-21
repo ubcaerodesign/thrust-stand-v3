@@ -4,6 +4,8 @@
     windows_subsystem = "windows"
 )]
 
+mod updates;
+
 use std::sync::Mutex;
 use tauri::api::process::{Command, CommandChild};
 use tauri::Manager;
@@ -39,6 +41,10 @@ fn main() {
                 let _ = window.set_focus();
             }
         }))
+        .invoke_handler(tauri::generate_handler![
+            updates::launcher_update,
+            updates::restart_for_update
+        ])
         .manage(BackendProcess(Mutex::new(None)))
         .setup(|app| {
             // Clean up any stale backend processes before spawning a new instance

@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Abstract Base Transport
+AeroThrust - Abstract Base Transport
 """
 
 from abc import ABC, abstractmethod

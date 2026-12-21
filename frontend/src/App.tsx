@@ -4,6 +4,8 @@ import { useKeyboardEStop } from './hooks/useKeyboardEStop';
 import { api } from './services/api';
 import packageJson from '../package.json';
 
+import { UpdatePrompt } from './components/UpdatePrompt';
+
 // Components
 import { NumericCard } from './components/instruments/NumericCard';
 import { EscTelemetryCard } from './components/instruments/EscTelemetryCard';
@@ -26,6 +28,7 @@ export default function App() {
     isWsConnected,
     isHardwareStreaming,
     isEstop,
+    isArmed,
     sequenceStatus,
     latestPacket,
     resetStreamState,
@@ -41,6 +44,8 @@ export default function App() {
   const [isLimitsOpen, setIsLimitsOpen] = useState<boolean>(false);
   const [isSimConfigOpen, setIsSimConfigOpen] = useState<boolean>(false);
 
+  const [connectionBusy, setConnectionBusy] = useState(false);
+  const [sessionBusy, setSessionBusy] = useState(false);
   const wasStreamingRef = useRef<boolean>(false);
 
   // Auto-clear plot and battery buffers whenever hardware stream disconnects
@@ -98,10 +103,13 @@ export default function App() {
         overflow: 'hidden',
       }}
     >
+      <UpdatePrompt idle={isWsConnected && !connectionBusy && !isHardwareStreaming &&
+        !isArmed && !isEstop && !isSequenceRunning && !sessionBusy &&
+        !isCalibrationOpen && !isLimitsOpen && !isSimConfigOpen} />
       <header className="stand-header">
         <div className="stand-brand">
           <img src={new URL('./assets/logo_white_horizontal.svg', import.meta.url).href} alt="UBC AeroDesign" />
-          <h2>AeroThrust V3</h2>
+          <h2>AeroThrust</h2>
         </div>
 
         <ConnectionBar
@@ -111,6 +119,7 @@ export default function App() {
           onOpenCalibration={() => setIsCalibrationOpen(true)}
           onOpenLimits={() => setIsLimitsOpen(true)}
           onOpenSimConfig={() => setIsSimConfigOpen(true)}
+          onConnectionBusy={setConnectionBusy}
           onDisconnected={handleDisconnected}
         />
 
@@ -228,7 +237,7 @@ export default function App() {
           />
 
           {/* Session Data Logger */}
-          <SessionRecorder isHardwareStreaming={isHardwareStreaming} />
+          <SessionRecorder isHardwareStreaming={isHardwareStreaming} onSessionBusy={setSessionBusy} />
 
           {/* Spacer */}
           <div style={{ flex: 1 }} />
@@ -249,7 +258,7 @@ export default function App() {
               borderTop: 'var(--border-subtle)',
             }}
           >
-            <span>AEROTHRUST V3</span>
+            <span>AEROTHRUST</span>
             <span>v{packageJson.version}</span>
           </div>
         </section>

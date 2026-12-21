@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - FastAPI Main Application Entrypoint
+AeroThrust - FastAPI Main Application Entrypoint
 """
 
 from contextlib import asynccontextmanager
@@ -12,7 +12,7 @@ from app.routers import control, telemetry, session, sequence
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[INIT] Starting AeroThrust V3 Backend Services...")
+    print("[INIT] Starting AeroThrust Backend Services...")
     storage = StorageService()
     await storage.start()
 
@@ -23,13 +23,13 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    print("[SHUTDOWN] Terminating AeroThrust V3 Backend Services...")
+    print("[SHUTDOWN] Terminating AeroThrust Backend Services...")
     await connection_manager.disconnect()
     await storage.stop()
 
 
 app = FastAPI(
-    title="AeroThrust V3 Backend",
+    title="AeroThrust Backend",
     description="Asynchronous Telemetry & Control Engine for UBC AeroDesign Thrust Stand",
     version="3.0.0",
     lifespan=lifespan
@@ -51,4 +51,13 @@ app.include_router(sequence.router)
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "service": "AeroThrust-V3-Core"}
+    manager = app.state.connection_manager
+    return {
+        "status": "healthy",
+        "service": "AeroThrust-Core",
+        "update_idle": (
+            manager.transport is None
+            and not manager.sequence_service.is_running
+            and app.state.storage_service.active_run_id is None
+        ),
+    }

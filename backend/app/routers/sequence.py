@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Test Sequencer REST Router
+AeroThrust - Test Sequencer REST Router
 """
 
 import asyncio

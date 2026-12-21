@@ -1,6 +1,6 @@
 """
 
-AeroThrust V3 - Virtual Hardware Simulator
+AeroThrust - Virtual Hardware Simulator
 
 Emulates the STM32-based thrust stand controller over a local TCP socket.
 Simulates non-blocking COBS binary packet framing, CRC-16 verification, 
@@ -321,7 +321,7 @@ def run_simulator(host: str = "127.0.0.1", port: int = 8765):
     server.settimeout(0.5)
 
     print("=" * 70, flush=True)
-    print(f" AeroThrust V3 - Virtual Stand Hardware Simulator", flush=True)
+    print(f" AeroThrust - Virtual Stand Hardware Simulator", flush=True)
     print(f" Listening on TCP Socket -> {host}:{port}", flush=True)
     print(f" Press Ctrl+C to terminate.", flush=True)
     print("=" * 70, flush=True)

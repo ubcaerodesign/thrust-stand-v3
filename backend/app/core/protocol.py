@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Binary Protocol, COBS Encoding, & CRC-16 Engine
+AeroThrust - Binary Protocol, COBS Encoding, & CRC-16 Engine
 Adheres to docs/06_serial_protocol.md
 """
 

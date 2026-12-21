@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - In-Process Virtual Stand Simulator Transport
+AeroThrust - In-Process Virtual Stand Simulator Transport
 Enables zero-setup offline simulation directly inside the backend.
 """
 

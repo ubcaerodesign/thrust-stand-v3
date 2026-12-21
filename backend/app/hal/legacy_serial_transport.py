@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Legacy Serial Transport (For V2 Arduino Leonardo Hardware)
+AeroThrust - Legacy Serial Transport (For V2 Arduino Leonardo Hardware)
 Communicates via ASCII over 9600-baud serial and adapts to unified TelemetryData.
 """
 

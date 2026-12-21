@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - USB Serial Transport (For Physical STM32 Controller)
+AeroThrust - USB Serial Transport (For Physical STM32 Controller)
 """
 
 import asyncio

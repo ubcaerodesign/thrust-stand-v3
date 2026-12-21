@@ -1,6 +1,6 @@
 # 06 — Serial Communication Protocol
 
-AeroThrust V3 replaces legacy ASCII string parsing (`lc1(120)\n`) with a packed, CRC-verified binary protocol operating at **115,200 baud** over USB or BLE UART.
+AeroThrust replaces legacy ASCII string parsing (`lc1(120)\n`) with a packed, CRC-verified binary protocol operating at **115,200 baud** over USB or BLE UART.
 
 ---
 

@@ -1,5 +1,5 @@
 """
-AeroThrust V3 - Automated Test Sequence Engine
+AeroThrust - Automated Test Sequence Engine
 Replaces legacy V2 Lark autoTest scripts with non-blocking async execution.
 """
 

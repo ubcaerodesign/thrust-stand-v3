@@ -44,6 +44,7 @@ export interface CustomSequencePayload {
 }
 
 export const api = {
+  updateIdle: async () => (await getJson<{ update_idle: boolean }>('/health')).update_idle === true,
   getAvailablePorts: () => getJson<{ ports: string[] }>('/api/control/ports'),
   connect: (payload: ConnectPayload) => postJson<{ status: string; mode: string }>('/api/control/connect', payload),
   disconnect: () => postJson<{ status: string }>('/api/control/disconnect'),
