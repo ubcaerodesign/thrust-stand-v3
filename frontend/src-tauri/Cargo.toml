@@ -1,6 +1,6 @@
 [package]
 name = "aerothrust"
-version = "1.0.11"
+version = "1.0.12"
 description = "AeroThrust Desktop Application"
 authors = ["UBC AeroDesign"]
 edition = "2021"
