@@ -1,8 +1,38 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { SinglePaneIcon, DualSplitIcon, GridPaneIcon, ResetIcon } from '../common/Icons';
 
 export type ActivePlotTab = 'thrust_time' | 'torque_time' | 'electrical_time' | 'thrust_throttle';
 export type LayoutMode = 'single' | 'split' | 'grid';
+
+// Measure only on selection changes. The marker stays attached to its button
+// when the toolbar wraps or the window is resized.
+function useSelectionSlide(selection: string) {
+  const marker = useRef<HTMLElement>(null);
+  const previous = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => {
+    const line = marker.current;
+    const from = previous.current;
+    const to = line?.closest('button') ?? null;
+    previous.current = to;
+    if (!line || !to || !from?.isConnected || from === to ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const start = from.getBoundingClientRect();
+    const end = to.getBoundingClientRect();
+    if (start.top !== end.top || !end.width) return;
+    const dx = start.left - end.left + (start.width - end.width) / 2;
+    const ratio = start.width / end.width;
+    line.animate([
+      { transform: `translateX(${dx}px) scaleX(${ratio})` },
+      { transform: `translateX(${dx * .4}px) scale(${(1 + ratio) * .68}, .7)`, offset: .4 },
+      { transform: 'scaleX(.93)', offset: .8 },
+      { transform: 'none' },
+    ], { duration: 290, easing: 'cubic-bezier(.22,.65,.32,1)' });
+  }, [selection]);
+
+  return marker;
+}
 
 interface PlotControlsProps {
   activeTab: ActivePlotTab;
@@ -25,6 +55,8 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
 }) => {
 
   const selected = layoutMode === 'split' && activeTab === 'thrust_time' ? 'torque_time' : activeTab;
+  const layoutMarker = useSelectionSlide(layoutMode);
+  const tabMarker = useSelectionSlide(layoutMode === 'grid' ? '' : selected);
   return (
     <div className="plot-tools">
       <div role="group" aria-label="Graph layout">
@@ -32,6 +64,7 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
           <button key={mode} title={label} aria-label={label} aria-pressed={layoutMode === mode}
             onClick={() => onLayoutChange(mode)}>
             <Icon size={16} color="currentColor" />
+            {layoutMode === mode && <i ref={layoutMarker} className="plot-marker" aria-hidden="true" />}
           </button>
         ))}
       </div>
@@ -42,6 +75,7 @@ export const PlotControls: React.FC<PlotControlsProps> = ({
             (layoutMode === 'single' || id !== 'thrust_time') && (
               <button key={id} title={description} aria-pressed={selected === id} onClick={() => onTabChange(id)}>
                 {label}
+                {selected === id && <i ref={tabMarker} className="plot-marker" aria-hidden="true" />}
               </button>
             )
           )}

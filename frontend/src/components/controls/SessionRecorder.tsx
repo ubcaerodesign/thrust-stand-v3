@@ -178,7 +178,7 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
   };
 
   return (
-    <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}>
+    <div className="glass-panel session-recorder" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}>
       {/* Header Row: Label & Status */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.8px', textTransform: 'uppercase' }}>

@@ -56,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, title, onClose, children }
       onClick={onClose}
     >
       <div
-        className="glass-panel"
+        className="glass-panel stand-modal"
         style={
           {
             width: '500px',
