@@ -1,3 +1,4 @@
+import { loadPlots, savePreference } from './preferences';
 import { useState, useEffect, useRef } from 'react';
 import { useTelemetryStream } from './hooks/useTelemetryStream';
 import { useKeyboardEStop } from './hooks/useKeyboardEStop';
@@ -35,8 +36,14 @@ export default function App() {
   } = useTelemetryStream();
   const { triggerEStop } = useKeyboardEStop();
 
-  const [plotTab, setPlotTab] = useState<ActivePlotTab>('thrust_time');
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>('split');
+  const [savedPlots] = useState(loadPlots);
+  const [plotTab, setPlotTab] = useState<ActivePlotTab>(savedPlots.tab);
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(savedPlots.layout);
+
+  useEffect(() => {
+    savePreference('plots', { tab: plotTab, layout: layoutMode });
+  }, [plotTab, layoutMode]);
+
   const [clearTrigger, setClearTrigger] = useState<number>(0);
   const [jumpToPresentTrigger, setJumpToPresentTrigger] = useState<number>(0);
   const [isPlotZoomed, setIsPlotZoomed] = useState<boolean>(false);
@@ -58,12 +65,13 @@ export default function App() {
 
   // Theme State
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return (localStorage.getItem('aerothrust_theme') as 'dark' | 'light') || 'dark';
+    try { return localStorage.getItem('aerothrust_theme') === 'light' ? 'light' : 'dark'; }
+    catch { return 'dark'; }
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('aerothrust_theme', theme);
+    try { localStorage.setItem('aerothrust_theme', theme); } catch {}
   }, [theme]);
 
   const toggleTheme = () => {

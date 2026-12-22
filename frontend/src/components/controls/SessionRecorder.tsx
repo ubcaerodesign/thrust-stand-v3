@@ -1,3 +1,4 @@
+import { loadSession, savePreference } from '../../preferences';
 import { isTauri } from '@tauri-apps/api/core';
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
@@ -113,14 +114,11 @@ export const SessionRecorder: React.FC<SessionRecorderProps> = ({ isHardwareStre
     }
   }
 
-  const [form, setForm] = useState<StartSessionPayload>({
-    name: '',
-    competition_class: 'MCR',
-    motor_model: '',
-    propeller_model: '',
-    battery_config: '',
-    notes: '',
-  });
+  const [form, setForm] = useState<StartSessionPayload>(loadSession);
+  const { competition_class, motor_model, propeller_model, battery_config } = form;
+  useEffect(() => {
+    savePreference('session', { competition_class, motor_model, propeller_model, battery_config });
+  }, [competition_class, motor_model, propeller_model, battery_config]);
 
   useEffect(() => {
     let interval: number;

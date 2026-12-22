@@ -1,3 +1,4 @@
+import { loadLimits, savePreference } from '../../preferences';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { api } from '../../services/api';
@@ -15,7 +16,10 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
   isOpen,
   onClose,
   getLatestPacket,
+  isHardwareStreaming,
 }) => {
+  const [saved, setSaved] = useState(loadLimits);
+  const [loading, setLoading] = useState(false);
   const [softLimit, setSoftLimit] = useState<string>('40');
   const [hardLimit, setHardLimit] = useState<string>('55');
   const [softEnabled, setSoftEnabled] = useState<boolean>(true);
@@ -28,18 +32,36 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
 
   // Fetch current settings on open
   useEffect(() => {
-    if (isOpen) {
-      api.getCurrentLimits()
-        .then((res) => {
-          setSoftLimit(String(res.soft_current_a));
-          setHardLimit(String(res.hard_current_a));
-          setSoftEnabled(res.soft_limit_enabled);
-        })
-        .catch((err) => {
-          console.warn('Could not load current limits:', err);
-        });
+    if (!isOpen) return;
+    let cancelled = false;
+    if (!isHardwareStreaming && saved) {
+      setSoftLimit(String(saved.soft_current_a));
+      setHardLimit(String(saved.hard_current_a));
+      setSoftEnabled(saved.soft_limit_enabled);
+      setLoading(false);
+      setFeedback(null);
+      return;
     }
-  }, [isOpen]);
+    setLoading(true);
+    setFeedback(null);
+    api.getCurrentLimits()
+      .then((res) => {
+        if (cancelled) return;
+        setSoftLimit(String(res.soft_current_a));
+        setHardLimit(String(res.hard_current_a));
+        setSoftEnabled(res.soft_limit_enabled);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSoftLimit('');
+          setHardLimit('');
+          setSoftEnabled(true);
+          setFeedback({ text: 'Could not read active limits.', success: false });
+        }
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, isHardwareStreaming]);
 
   // Live telemetry loop
   useEffect(() => {
@@ -65,27 +87,39 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
   }, [isOpen, getLatestPacket]);
 
   const handleSave = async () => {
-    const softVal = parseFloat(softLimit);
-    const hardVal = parseFloat(hardLimit);
+    const softVal = Number(softLimit);
+    const hardVal = Number(hardLimit);
 
-    if (isNaN(softVal) || isNaN(hardVal) || softVal <= 0 || hardVal <= 0) {
-      setFeedback({ text: 'Enter positive current values.', success: false });
-      return;
-    }
-
-    if (softVal >= hardVal) {
-      setFeedback({ text: 'Soft limit must be below hard cutoff.', success: false });
+    if (!(softVal >= 1 && hardVal <= 150 && hardVal >= softVal + 1)) {
+      setFeedback({ text: 'Use 1–150 A with at least 1 A between limits.', success: false });
       return;
     }
 
     setIsSaving(true);
     try {
-      await api.setCurrentLimits({
+      const limits = {
         soft_current_a: softVal,
         hard_current_a: hardVal,
         soft_limit_enabled: softEnabled,
+      };
+      if (isHardwareStreaming) {
+        const { limits: active } = await api.setCurrentLimits(limits);
+        if (active.soft_current_a !== softVal || active.hard_current_a !== hardVal ||
+            active.soft_limit_enabled !== softEnabled) {
+          setSoftLimit(String(active.soft_current_a));
+          setHardLimit(String(active.hard_current_a));
+          setSoftEnabled(active.soft_limit_enabled);
+          setFeedback({ text: 'Limits differed. Showing values returned by the stand.', success: false });
+          return;
+        }
+      }
+      const stored = savePreference('limits', limits);
+      setSaved(limits);
+      setFeedback({
+        text: stored ? (isHardwareStreaming ? 'Limits applied and saved.' : 'Preset saved for review after connecting.')
+          : (isHardwareStreaming ? 'Applied, but could not save locally.' : 'Could not save locally.'),
+        success: stored,
       });
-      setFeedback({ text: 'Limits saved.', success: true });
       setTimeout(() => setFeedback(null), 3000);
     } catch (err) {
       setFeedback({ text: `Save failed: ${(err as Error).message}`, success: false });
@@ -120,6 +154,22 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
           </div>
         </div>
 
+        {!isHardwareStreaming && (
+          <small>Offline preset only. After connecting, load the preset and press Apply to change active limits.</small>
+        )}
+        {isHardwareStreaming && saved && !loading && (Number(softLimit) !== saved.soft_current_a ||
+          Number(hardLimit) !== saved.hard_current_a || softEnabled !== saved.soft_limit_enabled) && (
+          <button type="button" disabled={isSaving} onClick={() => {
+            setSoftLimit(String(saved.soft_current_a));
+            setHardLimit(String(saved.hard_current_a));
+            setSoftEnabled(saved.soft_limit_enabled);
+            setFeedback({ text: 'Loaded for review. Press Apply to change active limits.', success: true });
+          }} style={{ background: 'var(--bg-surface-elevated)', border: 'var(--border-subtle)',
+            color: 'var(--text-primary)', padding: '6px', cursor: 'pointer' }}>
+            Load last settings · Soft {saved.soft_limit_enabled ? saved.soft_current_a + ' A' : 'off'} · Hard {saved.hard_current_a} A
+          </button>
+        )}
+
         {/* Threshold Inputs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div title="Automatically scales back throttle if current stays above threshold for >60ms">
@@ -131,6 +181,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
                 <input
                   type="checkbox"
                   checked={softEnabled}
+                  disabled={loading || isSaving}
                   onChange={(e) => setSoftEnabled(e.target.checked)}
                   style={{ accentColor: 'var(--text-accent)' }}
                 />
@@ -143,7 +194,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
               min="1"
               max="150"
               value={softLimit}
-              disabled={!softEnabled}
+              disabled={loading || isSaving || !softEnabled}
               onChange={(e) => setSoftLimit(e.target.value)}
               style={{ width: '100%', padding: '6px 8px', fontSize: '12px' }}
             />
@@ -159,6 +210,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
               min="1"
               max="150"
               value={hardLimit}
+              disabled={loading || isSaving}
               onChange={(e) => setHardLimit(e.target.value)}
               style={{ width: '100%', padding: '6px 8px', fontSize: '12px' }}
             />
@@ -203,7 +255,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
           </button>
           <button
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={loading || isSaving}
             style={{
               backgroundColor: 'var(--brand-blue)',
               color: '#FFFFFF',
@@ -219,7 +271,7 @@ export const CurrentLimitsModal: React.FC<CurrentLimitsModalProps> = ({
             }}
           >
             <BoltIcon size={11} color="#FFFFFF" />
-            {isSaving ? 'Saving...' : 'Apply'}
+            {isSaving ? 'Saving...' : isHardwareStreaming ? 'Apply' : 'Save preset'}
           </button>
         </div>
       </div>

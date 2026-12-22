@@ -1,3 +1,4 @@
+import { loadPreset, loadSweep, savePreference, saveSweep } from '../../preferences';
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { SequencePreset, SequenceStatus } from '../../types/sequence';
@@ -55,21 +56,27 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
   isDshotEnabled = true,
 }) => {
   const [presets, setPresets] = useState<SequencePreset[]>(DEFAULT_PRESETS);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('stepped_sweep_10_100');
+  const [selectedPresetId, setSelectedPresetId] = useState(() => loadPreset(DEFAULT_PRESETS.map(p => p.id)));
   const [isStarting, setIsStarting] = useState<boolean>(false);
 
   // Custom sweep state parameters stored as strings so clearing inputs doesn't snap back to 0
-  const [customStart, setCustomStart] = useState<string>('10');
-  const [customEnd, setCustomEnd] = useState<string>('100');
-  const [customStep, setCustomStep] = useState<string>('10');
-  const [customDwell, setCustomDwell] = useState<string>('2');
+  const [savedSweep] = useState(loadSweep);
+  const [customStart, setCustomStart] = useState(savedSweep.start);
+  const [customEnd, setCustomEnd] = useState(savedSweep.end);
+  const [customStep, setCustomStep] = useState(savedSweep.step);
+  const [customDwell, setCustomDwell] = useState(savedSweep.dwell);
+
+  useEffect(() => {
+    saveSweep(customStart, customEnd, customStep, customDwell);
+  }, [customStart, customEnd, customStep, customDwell]);
+
 
   useEffect(() => {
     api.getSequencePresets()
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
           setPresets(data);
-          setSelectedPresetId(data[0].id);
+          setSelectedPresetId(loadPreset(data.map(p => p.id)));
         }
       })
       .catch((err) => {
@@ -173,7 +180,10 @@ export const SequenceController: React.FC<SequenceControllerProps> = ({
           ) : (
             <select
               value={selectedPresetId}
-              onChange={(e) => setSelectedPresetId(e.target.value)}
+              onChange={(e) => {
+                setSelectedPresetId(e.target.value);
+                savePreference('sequence', { id: e.target.value });
+              }}
               disabled={isRunning}
               aria-label="Sequence preset"
               title={selected?.description ?? "Custom sequence settings"}
