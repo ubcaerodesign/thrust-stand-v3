@@ -1,0 +1,11 @@
+{
+  "identifier": "main",
+  "description": "Save CSV exports to a file selected by the user.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "dialog:allow-save",
+    "fs:allow-write-file"
+  ]
+}

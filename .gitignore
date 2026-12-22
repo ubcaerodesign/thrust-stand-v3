@@ -87,6 +87,7 @@ dist/
 # Rust build artifacts
 target/
 src-tauri/target/
+/frontend/src-tauri/gen/schemas/
 **/*.rs.bk
 Cargo.lock
 

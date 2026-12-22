@@ -50,7 +50,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("frontend/package.json", "utf8")).version;
-            const tauri = JSON.parse(fs.readFileSync("frontend/src-tauri/tauri.conf.json", "utf8")).package.version;
+            const tauri = JSON.parse(fs.readFileSync("frontend/src-tauri/tauri.conf.json", "utf8")).version;
             const cargoMatch = fs.readFileSync("frontend/src-tauri/Cargo.toml", "utf8").match(/^version\s*=\s*"([^"]+)"/m);
             const cargo = cargoMatch ? cargoMatch[1] : null;
 

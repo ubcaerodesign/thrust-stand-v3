@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react';
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { api } from '../services/api';
 import '../styles/update.css';
 
@@ -11,7 +11,7 @@ export function UpdatePrompt({ idle }: { idle: boolean }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (import.meta.env.DEV || !('__TAURI_IPC__' in window)) return;
+    if (import.meta.env.DEV || !isTauri()) return;
     void invoke<Release>('launcher_update', { target: null })
       .then(result => { if (result.version) setRelease(result); })
       .catch(() => {}); // Offline or no signed-in launcher.

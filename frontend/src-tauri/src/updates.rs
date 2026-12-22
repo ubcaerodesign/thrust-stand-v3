@@ -6,10 +6,11 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use uuid::Uuid;
 
-fn launcher_data(_app: &AppHandle) -> Result<PathBuf, String> {
-    tauri::api::path::data_dir()
+fn launcher_data(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path()
+        .data_dir()
         .map(|p| p.join("aerolauncher"))
-        .ok_or_else(|| "Missing user data directory".to_owned())
+        .map_err(|e| e.to_string())
 }
 
 fn launcher_path_allowed(path: &std::path::Path) -> bool {
@@ -118,7 +119,7 @@ pub fn restart_for_update(app: AppHandle, key: String) -> Result<(), String> {
     }
     fs::write(dir.join("approved"), key).map_err(|e| e.to_string())?;
     // Closing the main window runs the existing backend shutdown handler.
-    app.get_window("main")
+    app.get_webview_window("main")
         .ok_or_else(|| "Window closed".to_owned())?
         .close()
         .map_err(|e| e.to_string())

@@ -7,7 +7,7 @@
 <p align="center"><strong>Ground Station Frontend</strong></p>
 
 <p align="center">
-  <a href="https://v1.tauri.app/"><img src="https://img.shields.io/badge/Tauri-v1-blue?logo=tauri" alt="Tauri v1"></a>
+  <a href="https://v2.tauri.app/"><img src="https://img.shields.io/badge/Tauri-v2-blue?logo=tauri" alt="Tauri v2"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-61dafb?logo=react" alt="React 18"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript" alt="TypeScript 5"></a>
 </p>

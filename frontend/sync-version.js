@@ -15,7 +15,7 @@ console.log(`[VERSION SYNC] Synchronizing version to v${newVersion}...`);
 const tauriConfPath = path.join(__dirname, 'src-tauri', 'tauri.conf.json');
 if (fs.existsSync(tauriConfPath)) {
   const tauriConf = JSON.parse(fs.readFileSync(tauriConfPath, 'utf8'));
-  tauriConf.package.version = newVersion;
+  tauriConf.version = newVersion;
   fs.writeFileSync(tauriConfPath, JSON.stringify(tauriConf, null, 2) + '\n', 'utf8');
   console.log(`✓ Updated src-tauri/tauri.conf.json -> ${newVersion}`);
 }

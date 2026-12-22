@@ -1,3 +1,4 @@
+import { isTauri } from '@tauri-apps/api/core';
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { Modal } from '../common/Modal';
@@ -36,17 +37,17 @@ async function saveCsvWithDialog(exportUrl: string, fallbackName: string): Promi
   const bytes = new Uint8Array(await response.arrayBuffer());
 
   // Tauri native desktop OS Save dialog
-  if ('__TAURI_IPC__' in window) {
-    const [{ save }, { writeBinaryFile }] = await Promise.all([
-      import('@tauri-apps/api/dialog'),
-      import('@tauri-apps/api/fs'),
+  if (isTauri()) {
+    const [{ save }, { writeFile }] = await Promise.all([
+      import('@tauri-apps/plugin-dialog'),
+      import('@tauri-apps/plugin-fs'),
     ]);
     const targetPath = await save({
       defaultPath: filename,
       filters: [{ name: 'CSV Files', extensions: ['csv'] }],
     });
     if (targetPath) {
-      await writeBinaryFile(targetPath, bytes);
+      await writeFile(targetPath, bytes);
     }
     return;
   }

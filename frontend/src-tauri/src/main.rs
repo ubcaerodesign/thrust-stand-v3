@@ -7,8 +7,8 @@
 mod updates;
 
 use std::sync::Mutex;
-use tauri::api::process::{Command, CommandChild};
 use tauri::Manager;
+use tauri_plugin_shell::{process::CommandChild, ShellExt};
 
 struct BackendProcess(Mutex<Option<CommandChild>>);
 
@@ -35,12 +35,15 @@ fn main() {
         // `setup` below (which kills every aerothrust-backend process) can run.
         // The callback runs in the FIRST instance when a second one is launched.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            if let Some(window) = app.get_window("main") {
+            if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
             }
         }))
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             updates::launcher_update,
             updates::restart_for_update
@@ -64,7 +67,7 @@ fn main() {
             }
 
             // Attempt to spawn the bundled backend sidecar if available
-            if let Ok(cmd) = Command::new_sidecar("aerothrust-backend") {
+            if let Ok(cmd) = app.shell().sidecar("aerothrust-backend") {
                 if let Ok((mut rx, child)) = cmd.spawn() {
                     // Continuously drain sidecar stdout/stderr so OS pipe buffers never block Python
                     tauri::async_runtime::spawn(async move {
@@ -76,9 +79,9 @@ fn main() {
             }
             Ok(())
         })
-        .on_window_event(|event| {
-            if let tauri::WindowEvent::Destroyed = event.event() {
-                let state = event.window().state::<BackendProcess>();
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Destroyed = event {
+                let state = window.state::<BackendProcess>();
                 kill_backend(&state);
             }
         })
